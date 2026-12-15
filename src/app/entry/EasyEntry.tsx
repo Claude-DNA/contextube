@@ -1,4 +1,5 @@
 "use client";
+import { Interpret } from "./Interpret";
 import { useState } from "react";
 import {
   archive,
@@ -190,6 +191,7 @@ export function EasyEntry({ scope }: { scope: Scope }) {
                       </option>
                     </select>
                   </label>
+                  <Interpret row={row} apply={patch=>edit(i,patch)} />
                   <details>
                     <summary className="cursor-pointer">
                       View extracted text

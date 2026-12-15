@@ -3,6 +3,7 @@ import { Wordmark } from "./Wordmark";
 import { NEW_FLOW_URL, STUDIO_URL } from "@/lib/studio";
 
 const LINKS = [
+  { href: STUDIO_URL + "/wallet", label: "Wallet" },
   { href: "/entry", label: "Entry" },
   { href: "/explore", label: "Explore" },
   { href: "/clouds", label: "Clouds" },
@@ -20,7 +21,7 @@ export function Nav() {
         <Link href="/" className="text-xl font-bold shrink-0" aria-label="ConteXtube home">
           <Wordmark />
         </Link>
-        <div className="hidden md:flex items-center gap-6 text-sm text-gray-400">
+        <div className="hidden lg:flex items-center gap-4 text-sm text-gray-400">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-white transition-colors">
               {l.label}
@@ -30,7 +31,7 @@ export function Nav() {
             New flow
           </a>
         </div>
-        <details className="mobile-menu md:hidden">
+        <details className="mobile-menu lg:hidden">
           <summary className="p-2 text-gray-400 hover:text-white cursor-pointer" aria-label="Menu">
             <svg className="icon-open w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
