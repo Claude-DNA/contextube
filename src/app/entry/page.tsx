@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PackageValidator } from "./PackageValidator";
 import { Page } from "@/components/Page";
 import { LAYERS, EXTRACT_SYMBOLS } from "@/lib/layers";
 
@@ -37,7 +38,7 @@ export default function EntryPage() {
       "Symbolic vocabulary: " + EXTRACT_SYMBOLS.map(s => s.symbol + " " + s.meaning).join("; "),
       "Use the existing publishSchema in the ConteXtube repository (src/lib/validate.ts) as the item JSON contract. L2 requires source_quote; extracts must be at most eight words. Preserve source attribution, rights and canonical URLs. Do not reproduce copyrighted narrative in L5.",
       "Prepare static context item JSON and an index mapping canonical URLs to item files. Keep these on publisher infrastructure. Review generated interpretations and connections with the owner. Do not publish or modify the site until approved.",
-      "The distributed manifest and registration protocol are still in development. This preview prepares content; it does not guarantee network or Flow compatibility.",
+      "Follow the Context Package v1 contract in docs/context-package-v1.md of Claude-DNA/contextube. Create /.well-known/contextube.json, /context/index.json and /context/items/{id}.json. Also export a local validation bundle containing manifest, index and items. Use the Entry validator before deployment. Registry and Flow compatibility are not yet implemented.",
       "If includeFuture is true, propose an update workflow for matching new pages, subject to owner approval. Otherwise keep the approved inventory fixed."
     ].join("\n\n");
     const href = URL.createObjectURL(new Blob([prompt], { type: "text/markdown;charset=utf-8" }));
@@ -80,6 +81,7 @@ export default function EntryPage() {
         <button type="button" onClick={download} className="rounded-full bg-amber-400 px-5 py-2 font-semibold text-black hover:bg-amber-300">Download VibeCode prompt</button>
         <p className="text-sm text-gray-400">Preview: no crawling, uploading or registration occurs here. Your scope stays in your browser.</p>
       </section>
+      <PackageValidator />
     </Page>
   );
 }

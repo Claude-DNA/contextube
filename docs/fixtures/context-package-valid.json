@@ -1,0 +1,55 @@
+{
+  "manifest": {
+    "protocol": "contextube",
+    "version": "1.0",
+    "website": "https://example.com/",
+    "title": "Example",
+    "index": "/context/index.json",
+    "updated_at": "2026-12-15T00:00:00Z"
+  },
+  "index": {
+    "items": [
+      {
+        "id": "welcome",
+        "title": "Welcome",
+        "source_url": "https://example.com/welcome",
+        "path": "/context/items/welcome.json"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "welcome",
+      "source_url": "https://example.com/welcome",
+      "content": {
+        "title": "Welcome",
+        "rights": "own",
+        "chunks": [
+          {
+            "layer": 1,
+            "extract": "curiosity→learning",
+            "text": "Curiosity invites learning."
+          },
+          {
+            "layer": 2,
+            "text": "The fictional example values curiosity.",
+            "source_quote": "Curiosity invites learning."
+          },
+          {
+            "layer": 3,
+            "text": "Connects curiosity to education."
+          },
+          {
+            "layer": 4,
+            "text": "The example frames learning as exploration."
+          },
+          {
+            "layer": 5,
+            "type": "meta",
+            "text": "Synthetic fixture; no external source."
+          }
+        ]
+      }
+    }
+  ]
+}
