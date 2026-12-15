@@ -3,6 +3,7 @@ import { Wordmark } from "./Wordmark";
 import { NEW_FLOW_URL, STUDIO_URL } from "@/lib/studio";
 
 const LINKS = [
+  { href: "/entry", label: "Entry" },
   { href: "/explore", label: "Explore" },
   { href: "/clouds", label: "Clouds" },
   { href: "/states", label: "States" },
@@ -62,6 +63,7 @@ export function Footer() {
       </p>
       <p className="mt-1 text-gray-600 italic">Fabricando Fabricamur</p>
       <p className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1">
+        <Link href="/entry" className="text-gray-500 hover:text-white">Entry</Link>
         <Link href="/explore" className="text-gray-500 hover:text-white">Explore</Link>
         <Link href="/how-it-works" className="text-gray-500 hover:text-white">How It Works</Link>
         <Link href="/docs" className="text-gray-500 hover:text-white">API</Link>
