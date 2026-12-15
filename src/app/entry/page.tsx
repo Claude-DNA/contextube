@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { EasyEntry } from "./EasyEntry";
 import { PackageValidator } from "./PackageValidator";
 import { Page } from "@/components/Page";
 import { LAYERS, EXTRACT_SYMBOLS } from "@/lib/layers";
@@ -14,6 +15,7 @@ export default function EntryPage() {
   const [authorized, setAuthorized] = useState(false);
   const [error, setError] = useState("");
   const lines = (value: string) => value.split("\n").map(s => s.trim()).filter(Boolean);
+  const scanScope = { website: url.trim(), include: lines(include), exclude: lines(exclude), all, authorized };
   function download() {
     setError("");
     let site: URL;
@@ -52,7 +54,7 @@ export default function EntryPage() {
     <Page title="Entry" lead="Publish structured context for AI while keeping your knowledge on your own website. Choose what to share and how to create it.">
       <div className="grid gap-4 md:grid-cols-3 mb-10">
         {[
-          ["Easy Entry", "Enter a URL, select content, generate and download a deployment package.", "In development"],
+          ["Easy Entry", "Enter a URL, select content, generate and download a deployment package.", "Preview available"],
           ["VibeCode", "Download a scoped prompt for your AI coding agent.", "Preview available"],
           ["Plugin", "Connect your CMS and manage context as you publish.", "Planned"]
         ].map(([title, description, status]) => (
@@ -79,9 +81,11 @@ export default function EntryPage() {
         <label className="flex gap-2 items-start"><input type="checkbox" checked={authorized} onChange={e => setAuthorized(e.target.checked)} /> I am authorized to process and publish the selected content.</label>
         {error && <p role="alert" className="text-red-300">{error}</p>}
         <button type="button" onClick={download} className="rounded-full bg-amber-400 px-5 py-2 font-semibold text-black hover:bg-amber-300">Download VibeCode prompt</button>
-        <p className="text-sm text-gray-400">Preview: no crawling, uploading or registration occurs here. Your scope stays in your browser.</p>
+        <p className="text-sm text-gray-400">The VibeCode prompt is generated locally. To scan your site, use Easy Entry below.</p>
       </section>
+      <EasyEntry key={JSON.stringify(scanScope)} scope={scanScope} />
       <PackageValidator />
     </Page>
   );
 }
+
