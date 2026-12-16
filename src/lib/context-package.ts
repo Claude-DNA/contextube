@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { publishSchema } from "./validate";
+import { commerceSchema, SITE_CATEGORIES } from "./commerce";
 
 export const PACKAGE_VERSION = "1.0";
 export const MANIFEST_PATH = "/.well-known/contextube.json";
@@ -19,6 +20,8 @@ const manifestSchema = z.object({
   title: z.string().trim().min(1).max(300),
   index: z.literal("/context/index.json"),
   updated_at: z.string().datetime({ offset: true }),
+  /** Optional site category. "store" marks a Contextube Commerce package. */
+  category: z.enum(SITE_CATEGORIES).optional(),
 }).strict();
 
 const indexSchema = z.object({
@@ -34,6 +37,8 @@ const itemSchema = z.object({
   id,
   source_url: publicUrl,
   content: publishSchema,
+  /** Optional product context for AI shopping assistants (Contextube Commerce). */
+  commerce: commerceSchema.optional(),
 }).strict();
 
 export const packageSchema = z.object({
@@ -56,6 +61,10 @@ export const packageSchema = z.object({
     entries.set(item.id, item);
     if (new URL(item.source_url).origin !== origin) issue(["items", i, "source_url"], "Source must be same-origin");
     if (item.content.status !== "published") issue(["items", i, "content", "status"], "Only approved published items belong in a public package");
+    const related = [...(item.commerce?.works_with ?? []), ...(item.commerce?.cheaper_options ?? [])];
+    related.forEach((r, k) => {
+      if (r.url && new URL(r.url).origin !== origin) issue(["items", i, "commerce", "related", k, "url"], "Product links must be same-origin");
+    });
     const layers = new Set(item.content.chunks.map(c => c.layer));
     for (let n = 1; n <= 5; n++) {
       if (!layers.has(n)) issue(["items", i, "content", "chunks"], "Missing layer " + n);

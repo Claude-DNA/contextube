@@ -6,6 +6,7 @@ import {
   type ContextPackage,
 } from "./context-package";
 import type { scan } from "./entry-scan";
+import { emptyCommerce, missing, type Commerce, type Product } from "./commerce";
 
 export type Results = Awaited<ReturnType<typeof scan>>;
 export function draft(page: Results["pages"][number]) {
@@ -14,11 +15,17 @@ export function draft(page: Results["pages"][number]) {
     0,
     240,
   );
-  const keywords = Array.from(new Set(page.title.split(/\s+/)))
+  const product = page.product;
+  const keywords = Array.from(
+    new Set((product ? [product.name, product.brand ?? ""].join(" ") : page.title).split(/\s+/).filter((w) => /\p{L}|\p{N}/u.test(w))),
+  )
     .slice(0, 6)
     .join(" → ");
   return {
     ...page,
+    commerce: product ? emptyCommerce(product) : (null as Commerce | null),
+    /** Bumped when an AI suggestion replaces fields, so open forms reload them. */
+    rev: 0,
     selected: true,
     quote,
     rights: "own" as "own" | "public_domain" | "copyrighted",
@@ -36,6 +43,7 @@ export function draft(page: Results["pages"][number]) {
         .slice(0, 800),
       "Source: " +
         page.url +
+        (product ? productNote(product) : "") +
         "\nPrepared from public HTML using title, metadata, excerpts and page links." +
         (page.truncated
           ? " Only the first 24,000 characters were analyzed."
@@ -44,7 +52,35 @@ export function draft(page: Results["pages"][number]) {
   };
 }
 export type Draft = ReturnType<typeof draft>;
-export async function buildPackage(rows: Draft[], name: string) {
+
+/** Price and stock as the page stated them, dated. */
+export function productNote(p: Product) {
+  const parts = [
+    p.price !== undefined ? "Price " + p.price + " " + p.currency : "",
+    p.availability ? "availability " + p.availability.replace(/_/g, " ") : "",
+  ].filter(Boolean);
+  return parts.length ? "\n" + parts.join(", ") + " (as listed " + (p.checked_at ?? "").slice(0, 10) + ")." : "";
+}
+
+/** Drops empty optional parts so the package carries only what the owner filled in. */
+function cleanCommerce(c: Commerce): Commerce {
+  const out: Commerce = {
+    kind: "product",
+    product: c.product,
+    suits: c.suits,
+    solves: c.solves,
+    level: c.level,
+    avoid_if: c.avoid_if,
+  };
+  const works = (c.works_with ?? []).filter((w) => w.name.trim());
+  const cheaper = (c.cheaper_options ?? []).filter((w) => w.name.trim() && w.when.trim());
+  if (works.length) out.works_with = works;
+  if (cheaper.length) out.cheaper_options = cheaper;
+  if (c.plan?.trim()) out.plan = c.plan.trim();
+  if (c.sponsored) out.sponsored = { label: "Sponsored", sponsor: c.sponsored.sponsor.trim() };
+  return out;
+}
+export async function buildPackage(rows: Draft[], name: string, store = false) {
   const selected = rows.filter((row) => row.selected);
   if (!selected.length) throw Error("Select at least one page.");
   const items = await Promise.all(
@@ -62,9 +98,13 @@ export async function buildPackage(rows: Draft[], name: string) {
         throw Error("Check the exact quote for " + row.title);
       if (row.layers.some((t) => !t.trim()) || !row.title.trim())
         throw Error("Complete the title and all five layers for " + row.url);
+      const commerce = store && row.commerce ? cleanCommerce(row.commerce) : null;
+      if (commerce && missing(commerce).length)
+        throw Error("Add " + missing(commerce).join(", ") + " for " + row.title);
       return {
         id,
         source_url: row.url,
+        ...(commerce ? { commerce } : {}),
         content: {
           title: row.title.trim(),
           language: row.language,
@@ -88,6 +128,7 @@ export async function buildPackage(rows: Draft[], name: string) {
       title: name,
       updated_at: new Date().toISOString(),
       index: "/context/index.json",
+      ...(store ? { category: "store" as const } : {}),
     },
     index: {
       items: items.map(({ id, source_url, content }) => ({
