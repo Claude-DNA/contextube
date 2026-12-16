@@ -3,19 +3,30 @@ import { plans, packs, type Plan } from "./catalog";
 import { record, BillingError, type Account } from "./store";
 import type { DB } from "./store";
 
+/** Reads a pasted setting, ignoring surrounding spaces, line breaks and quote marks. */
+export function setting(name: string) {
+  return (process.env[name] ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
+}
+/** Which payment checks fail, as plain labels (never values). Empty when checkout is on. */
+export function blockers() {
+  const key = setting("CT_STRIPE_KEY");
+  const production = process.env.VERCEL_ENV === "production";
+  const out: string[] = [];
+  if (!setting("CT_WEBHOOK_SECRET")) out.push("CT_WEBHOOK_SECRET missing");
+  if (key.startsWith("sk_live_")) {
+    if (!production) out.push("live key outside production");
+    if (setting("CT_LIVE_PAYMENTS") !== "enabled") out.push("CT_LIVE_PAYMENTS not enabled");
+  } else if (key.startsWith("sk_test_")) {
+    if (production) out.push("test key in production");
+  } else out.push(key ? "CT_STRIPE_KEY is not an sk_live_ or sk_test_ key" : "CT_STRIPE_KEY missing");
+  return out;
+}
 export function enabled() {
-  const key = process.env.CT_STRIPE_KEY || "";
-  return (
-    !!process.env.CT_WEBHOOK_SECRET &&
-    ((key.startsWith("sk_test_") && process.env.VERCEL_ENV !== "production") ||
-      (key.startsWith("sk_live_") &&
-        process.env.CT_LIVE_PAYMENTS === "enabled" &&
-        process.env.VERCEL_ENV === "production"))
-  );
+  return blockers().length === 0;
 }
 export function stripe() {
   if (!enabled()) throw new BillingError("Payments are unavailable.");
-  return new Stripe(process.env.CT_STRIPE_KEY!, {
+  return new Stripe(setting("CT_STRIPE_KEY"), {
     timeout: 8000,
     maxNetworkRetries: 1,
   });

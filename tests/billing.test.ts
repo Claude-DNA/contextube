@@ -14,7 +14,7 @@ delete process.env.VERCEL_ENV;
 
 import { billingKey, signature, studioReturn } from "../src/lib/billing/auth";
 import { locked, reserve, settle } from "../src/lib/billing/store";
-import { payment, offer, stripe, enabled } from "../src/lib/billing/stripe";
+import { payment, offer, stripe, enabled, blockers } from "../src/lib/billing/stripe";
 import { pool } from "../src/lib/db";
 import * as account from "../src/app/api/billing/account/route";
 import * as reserveRoute from "../src/app/api/billing/reserve/route";
@@ -183,6 +183,20 @@ test("payments stay off for live keys outside production and for test keys in pr
   assert.equal(enabled(), true);
   process.env.CT_STRIPE_KEY = "sk_test_mock";
   assert.equal(enabled(), false);
+  delete process.env.VERCEL_ENV;
+  delete process.env.CT_LIVE_PAYMENTS;
+});
+
+test("pasted settings with spaces, line breaks or quotes still work, and failures are named", () => {
+  process.env.CT_STRIPE_KEY = ' "sk_live_mock"\n';
+  process.env.CT_WEBHOOK_SECRET = " whsec_mock\n";
+  process.env.CT_LIVE_PAYMENTS = "enabled ";
+  process.env.VERCEL_ENV = "production";
+  assert.equal(enabled(), true);
+  process.env.CT_STRIPE_KEY = "rk_live_mock";
+  assert.deepEqual(blockers(), ["CT_STRIPE_KEY is not an sk_live_ or sk_test_ key"]);
+  process.env.CT_STRIPE_KEY = "sk_test_mock";
+  process.env.CT_WEBHOOK_SECRET = "whsec_mock";
   delete process.env.VERCEL_ENV;
   delete process.env.CT_LIVE_PAYMENTS;
 });

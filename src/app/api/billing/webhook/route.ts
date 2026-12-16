@@ -1,4 +1,4 @@
-import { stripe, payment } from "@/lib/billing/stripe";
+import { stripe, payment, blockers, setting } from "@/lib/billing/stripe";
 import { wallet } from "@/lib/billing/store";
 import { query } from "@/lib/db";
 
@@ -11,6 +11,7 @@ export async function POST(req: Request) {
   try {
     client = stripe();
   } catch {
+    console.warn("billing: payments off:", blockers().join("; "));
     return new Response("Payments are unavailable", { status: 503 });
   }
   let event;
@@ -18,9 +19,9 @@ export async function POST(req: Request) {
     event = client.webhooks.constructEvent(
       await req.text(),
       req.headers.get("stripe-signature") || "",
-      process.env.CT_WEBHOOK_SECRET!,
+      setting("CT_WEBHOOK_SECRET"),
     );
-    if (event.livemode !== process.env.CT_STRIPE_KEY!.startsWith("sk_live_"))
+    if (event.livemode !== setting("CT_STRIPE_KEY").startsWith("sk_live_"))
       throw Error();
   } catch {
     return new Response("Bad signature", { status: 400 });
