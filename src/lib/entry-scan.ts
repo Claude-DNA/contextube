@@ -1,3 +1,4 @@
+import { productFrom, type PageSignals } from "./commerce";
 import { resolve4 } from "node:dns/promises";
 import { get } from "node:https";
 import ipaddr from "ipaddr.js";
@@ -164,6 +165,8 @@ export function extract(html: string, url: URL) {
     main: string[] = [],
     titles: string[] = [],
     headings: string[] = [];
+  const signals: PageSignals = { ld: [], meta: {}, micro: {} };
+  let ldSize = 0;
   let language = "und",
     blocked = false,
     nofollow = false,
@@ -201,6 +204,31 @@ export function extract(html: string, url: URL) {
           nofollow = true;
         if (attr("name") === "description")
           description = attr("content").trim().slice(0, 500);
+        const key = (attr("property") || attr("name")).toLowerCase();
+        if (/^(og|product):[a-z:_]{1,40}$/.test(key) && !(key in signals.meta))
+          signals.meta[key] = attr("content").trim().slice(0, 300);
+      }
+      // Product facts the page states about itself (store mode reads these).
+      if (
+        tag === "script" &&
+        /^application\/ld\+json$/i.test(attr("type").trim()) &&
+        signals.ld.length < 10
+      ) {
+        const raw = node.childNodes
+          .map((c) => ("value" in c ? c.value : ""))
+          .join("");
+        if (ldSize + raw.length <= 200000) {
+          signals.ld.push(raw);
+          ldSize += raw.length;
+        }
+      }
+      const prop = attr("itemprop");
+      if (
+        /^(price|priceCurrency|availability|name|brand|sku)$/.test(prop) &&
+        !(prop in signals.micro)
+      ) {
+        const value = (attr("content") || attr("href")).trim().slice(0, 300);
+        if (value) signals.micro[prop] = value;
       }
       if (tag === "link" && attr("rel").toLowerCase() === "canonical")
         canonical = attr("href");
@@ -246,6 +274,7 @@ export function extract(html: string, url: URL) {
     body: body.slice(0, 24000),
     truncated: body.length > 24000,
     links: nofollow ? [] : links,
+    product: productFrom(signals, title),
   };
 }
 

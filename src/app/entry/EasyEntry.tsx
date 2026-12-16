@@ -9,6 +9,8 @@ import {
   type Results,
 } from "@/lib/entry-package";
 import { LAYERS } from "@/lib/layers";
+import { STORE_LAYERS, emptyCommerce } from "@/lib/commerce";
+import { ProductContext } from "./ProductContext";
 
 const input =
   "block w-full mt-1 rounded border border-gray-700 bg-gray-900 p-2";
@@ -27,6 +29,7 @@ export function EasyEntry({ scope }: { scope: Scope }) {
   const [rows, setRows] = useState<Draft[]>([]);
   const [name, setName] = useState("");
   const [approved, setApproved] = useState(false);
+  const [store, setStore] = useState(false);
   const [error, setError] = useState("");
   const total = rows.filter((r) => r.selected).length;
   function edit(i: number, patch: Partial<Draft>) {
@@ -71,10 +74,18 @@ export function EasyEntry({ scope }: { scope: Scope }) {
       const data: Results & { error?: string } = await response.json();
       if (!response.ok) throw Error(data.error || "Scan failed.");
       setName(site.hostname);
-      setRows(data.pages.map(draft));
+      const drafts = data.pages.map((page) => draft(page));
+      const products = drafts.filter((d) => d.commerce).length;
+      setRows(drafts);
+      setStore(products > 0);
       setMessage(
         [
           data.pages.length + " pages available for review.",
+          products
+            ? products +
+              (products === 1 ? " product page" : " product pages") +
+              " found, so store mode is on."
+            : "",
           data.limited
             ? "Scan limit reached. Narrow the scope for more pages."
             : "",
@@ -97,7 +108,7 @@ export function EasyEntry({ scope }: { scope: Scope }) {
     setBusy(true);
     setError("");
     try {
-      const pkg = await buildPackage(rows, name);
+      const pkg = await buildPackage(rows, name, store);
       const blob = zip
         ? new Blob([new Uint8Array(archive(pkg))], { type: "application/zip" })
         : new Blob([JSON.stringify(pkg)], { type: "application/json" });
@@ -143,6 +154,25 @@ export function EasyEntry({ scope }: { scope: Scope }) {
               }}
             />
           </label>
+          <label className="flex gap-2 items-start rounded-lg border border-amber-300/40 p-3">
+            <input
+              type="checkbox"
+              checked={store}
+              onChange={(e) => {
+                setStore(e.target.checked);
+                setApproved(false);
+              }}
+            />
+            <span>
+              Store mode: add product context for AI shopping assistants
+              <span className="block text-sm text-gray-400">
+                Product pages get fields for who each product suits, what it
+                solves, what it works with, cheaper options and when to avoid
+                it, so assistants can match products to what their person
+                needs.
+              </span>
+            </span>
+          </label>
           <p>
             Selected {total} of {rows.length}. Review each draft. These
             suggestions use excerpts and links. Add your own interpretation and
@@ -160,6 +190,11 @@ export function EasyEntry({ scope }: { scope: Scope }) {
                   onChange={(e) => edit(i, { selected: e.target.checked })}
                 />
                 {row.url}
+                {store && row.commerce && (
+                  <span className="rounded-full bg-amber-300/20 px-2 text-xs text-amber-200">
+                    Product
+                  </span>
+                )}
               </label>
               <details>
                 <summary className="cursor-pointer text-amber-300 break-words">
@@ -191,7 +226,39 @@ export function EasyEntry({ scope }: { scope: Scope }) {
                       </option>
                     </select>
                   </label>
-                  <Interpret row={row} apply={patch=>edit(i,patch)} />
+                  {store &&
+                    (row.commerce ? (
+                      <>
+                        <ProductContext
+                          key={row.url + ":" + row.rev}
+                          value={row.commerce}
+                          onChange={(commerce) => edit(i, { commerce })}
+                        />
+                        <button
+                          className="text-sm underline"
+                          onClick={() => edit(i, { commerce: null })}
+                        >
+                          This page is not a product
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        className="text-amber-300 underline"
+                        onClick={() =>
+                          edit(i, {
+                            commerce: emptyCommerce({ name: row.title }),
+                            rev: row.rev + 1,
+                          })
+                        }
+                      >
+                        Describe this page as a product
+                      </button>
+                    ))}
+                  <Interpret
+                    row={row}
+                    store={store && !!row.commerce}
+                    apply={(patch) => edit(i, { ...patch, rev: row.rev + 1 })}
+                  />
                   <details>
                     <summary className="cursor-pointer">
                       View extracted text
@@ -204,7 +271,15 @@ export function EasyEntry({ scope }: { scope: Scope }) {
                   {LAYERS.map(({ n, name }) => (
                     <div key={n}>
                       <label className="block">
-                        L{n} · {name}
+                        L{n} ·{" "}
+                        {store && row.commerce
+                          ? STORE_LAYERS[n - 1].name
+                          : name}
+                        {store && row.commerce && (
+                          <span className="block text-xs text-gray-400">
+                            {STORE_LAYERS[n - 1].hint}
+                          </span>
+                        )}
                         <textarea
                           rows={3}
                           className={input}

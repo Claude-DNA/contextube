@@ -28,3 +28,24 @@ Review title, rights, quote and all five layers. The initial drafts use excerpts
 Download and unpack the ZIP into the site's static root. Preserve .well-known and check for conflicts. Keep the separate validation JSON local. Verify the manifest, index and item URLs after deploying. Scans do not publish or schedule future updates.
 
 For the synthetic round-trip tests, run `npx tsx --test tests/entry.test.ts` after installing dependencies.
+
+## Store mode (Contextube Commerce)
+
+A store's package can set `"category": "store"` in the manifest, and each product item can carry an optional `commerce` block beside `content`. Readers that do not know it ignore it. Spec: https://claude.ai/artifact/Fsu7CZc7fPTEFbm3LmQ62C
+
+```json
+"commerce": {
+  "kind": "product",
+  "product": {"name": "Pro Skiving Knife", "brand": "Hide & Awl", "sku": "SK-30", "price": 64.5, "currency": "USD", "availability": "in_stock", "checked_at": "2026-12-16T03:00:00Z"},
+  "suits": ["Makers thinning leather by hand"],
+  "solves": ["Thick edges that will not fold or stitch neatly"],
+  "level": "intermediate",
+  "works_with": [{"name": "Strop", "url": "https://shop.example/strop"}],
+  "cheaper_options": [{"name": "Safety beveler", "when": "For light edge work only"}],
+  "avoid_if": ["You only do occasional repairs"],
+  "plan": "Buy after a basic cutting set",
+  "sponsored": {"label": "Sponsored", "sponsor": "Hide & Awl"}
+}
+```
+
+Required: product name, at least one `suits`, `solves` and `avoid_if` entry, and `level` (beginner, intermediate, professional or any). Price and currency go together, and price or stock need `checked_at`. Product links must be same-origin HTTPS. `sponsored` is present only for paid placement or partner deals, and its label is always "Sponsored". Easy Entry detects product pages from schema.org Product JSON-LD, Open Graph product tags or microdata prices, and pre-fills the product facts.
