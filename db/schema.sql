@@ -108,3 +108,36 @@ ALTER TABLE content_units ADD COLUMN IF NOT EXISTS owner text;
 
 CREATE INDEX IF NOT EXISTS cloud_elements_cloud_idx ON cloud_elements (cloud_id, kind, position);
 CREATE INDEX IF NOT EXISTS clouds_status_idx ON clouds (status, updated_at DESC);
+
+-- Context Tokens. ConteXtube holds payments, plans and balances; Studio is where people sign in,
+-- so each wallet is keyed by the Studio user id and every change arrives as a signed Studio request
+-- or a verified Stripe event. Never drop these tables during a rollback.
+CREATE TABLE IF NOT EXISTS ct_wallet (
+  uid          text PRIMARY KEY,
+  period       text NOT NULL DEFAULT '',
+  included     integer NOT NULL DEFAULT 0 CHECK (included >= 0),
+  extra        integer NOT NULL DEFAULT 0 CHECK (extra >= 0),
+  customer     text UNIQUE,
+  subscription text,
+  plan         text NOT NULL DEFAULT 'free',
+  paid_until   timestamptz,
+  frozen       boolean NOT NULL DEFAULT false
+);
+CREATE TABLE IF NOT EXISTS ct_ledger (
+  id      bigserial PRIMARY KEY,
+  uid     text NOT NULL REFERENCES ct_wallet(uid) ON DELETE CASCADE,
+  ref     text UNIQUE NOT NULL,
+  label   text NOT NULL,
+  amount  integer NOT NULL,
+  created timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ct_history ON ct_ledger (uid, id DESC);
+CREATE TABLE IF NOT EXISTS ct_holds (
+  ref       text PRIMARY KEY,
+  uid       text NOT NULL REFERENCES ct_wallet(uid) ON DELETE CASCADE,
+  period    text NOT NULL,
+  allowance integer NOT NULL,
+  extra     integer NOT NULL,
+  service   text NOT NULL,
+  created   timestamptz NOT NULL DEFAULT now()
+);
