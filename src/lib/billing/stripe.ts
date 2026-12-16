@@ -5,7 +5,20 @@ import type { DB } from "./store";
 
 /** Reads a pasted setting, ignoring surrounding spaces, line breaks and quote marks. */
 export function setting(name: string) {
-  return (process.env[name] ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
+  return (process.env[name] ?? "")
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
+    .trim()
+    .replace(/^["']+|["']+$/g, "")
+    .trim();
+}
+/** Names what kind of value was pasted, without revealing it. */
+export function keyKind(key: string) {
+  if (!key) return "missing";
+  if (/^[A-Za-z_][A-Za-z0-9_]*\s*=/.test(key)) return "includes a variable name before the key (NAME=...)";
+  if (key.startsWith("pk_")) return "is a publishable key (pk_), not the secret key";
+  if (key.startsWith("whsec_")) return "is a webhook signing secret (whsec_), not the API key";
+  if (/^[^\x21-\x7e]/.test(key)) return "starts with an unusual character";
+  return "is not a Stripe secret key (" + key.length + " characters)";
 }
 /** Which payment checks fail, as plain labels (never values). Empty when checkout is on. */
 export function blockers() {
@@ -13,12 +26,12 @@ export function blockers() {
   const production = process.env.VERCEL_ENV === "production";
   const out: string[] = [];
   if (!setting("CT_WEBHOOK_SECRET")) out.push("CT_WEBHOOK_SECRET missing");
-  if (key.startsWith("sk_live_")) {
+  if (/^(sk|rk)_live_/.test(key)) {
     if (!production) out.push("live key outside production");
     if (setting("CT_LIVE_PAYMENTS") !== "enabled") out.push("CT_LIVE_PAYMENTS not enabled");
-  } else if (key.startsWith("sk_test_")) {
+  } else if (/^(sk|rk)_test_/.test(key)) {
     if (production) out.push("test key in production");
-  } else out.push(key ? "CT_STRIPE_KEY is not an sk_live_ or sk_test_ key" : "CT_STRIPE_KEY missing");
+  } else out.push("CT_STRIPE_KEY " + keyKind(key));
   return out;
 }
 export function enabled() {

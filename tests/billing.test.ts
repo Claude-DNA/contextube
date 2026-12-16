@@ -193,8 +193,14 @@ test("pasted settings with spaces, line breaks or quotes still work, and failure
   process.env.CT_LIVE_PAYMENTS = "enabled ";
   process.env.VERCEL_ENV = "production";
   assert.equal(enabled(), true);
+  process.env.CT_STRIPE_KEY = "\uFEFFsk_live_mock";
+  assert.equal(enabled(), true);
   process.env.CT_STRIPE_KEY = "rk_live_mock";
-  assert.deepEqual(blockers(), ["CT_STRIPE_KEY is not an sk_live_ or sk_test_ key"]);
+  assert.equal(enabled(), true);
+  process.env.CT_STRIPE_KEY = "CT_STRIPE_KEY=sk_live_mock";
+  assert.deepEqual(blockers(), ["CT_STRIPE_KEY includes a variable name before the key (NAME=...)"]);
+  process.env.CT_STRIPE_KEY = "pk_live_mock";
+  assert.match(blockers()[0], /publishable/);
   process.env.CT_STRIPE_KEY = "sk_test_mock";
   process.env.CT_WEBHOOK_SECRET = "whsec_mock";
   delete process.env.VERCEL_ENV;

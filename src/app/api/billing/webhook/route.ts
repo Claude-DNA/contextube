@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       req.headers.get("stripe-signature") || "",
       setting("CT_WEBHOOK_SECRET"),
     );
-    if (event.livemode !== setting("CT_STRIPE_KEY").startsWith("sk_live_"))
+    if (event.livemode !== /^(sk|rk)_live_/.test(setting("CT_STRIPE_KEY")))
       throw Error();
   } catch {
     return new Response("Bad signature", { status: 400 });
