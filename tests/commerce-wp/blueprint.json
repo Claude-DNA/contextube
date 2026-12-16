@@ -1,0 +1,1 @@
+{"steps":[{"step":"activatePlugin","pluginPath":"woocommerce/woocommerce.php"},{"step":"activatePlugin","pluginPath":"contextube-commerce/contextube-commerce.php"},{"step":"runPHP","code":"<?php require '/wordpress/wp-load.php';define('CONTEXTUBE_FIXTURE_SITE', true); require '/qa/test.php';"}]}
