@@ -90,11 +90,11 @@ export const SITE_CATEGORIES = ["store", "knowledge", "publishing", "services", 
 
 const availabilityFrom = (v: unknown): Availability | undefined => {
   const s = String(v ?? "").toLowerCase().replace(/^https?:\/\/schema\.org\//, "").replace(/[\s_-]/g, "");
-  if (/^instock|^limitedavailability|^onlineonly|^instoreonly/.test(s)) return "in_stock";
-  if (/^outofstock|^soldout/.test(s)) return "out_of_stock";
-  if (/^preorder|^presale/.test(s)) return "preorder";
-  if (/^backorder/.test(s)) return "backorder";
-  if (/^discontinued/.test(s)) return "discontinued";
+  if (/^(instock|limitedavailability)$/.test(s)) return "in_stock";
+  if (/^(outofstock|soldout)$/.test(s)) return "out_of_stock";
+  if (/^(preorder|presale)$/.test(s)) return "preorder";
+  if (/^backorder$/.test(s)) return "backorder";
+  if (/^discontinued$/.test(s)) return "discontinued";
   return undefined;
 };
 const priceFrom = (v: unknown) => {
@@ -157,10 +157,12 @@ export function productFrom(s: PageSignals, fallbackName: string, now = new Date
     offer?.priceCurrency ?? s.meta["product:price:currency"] ?? s.meta["og:price:currency"] ?? s.micro.priceCurrency,
     3,
   )?.toUpperCase();
-  const availability =
-    availabilityFrom(offer?.availability) ??
-    availabilityFrom(s.meta["product:availability"] ?? s.meta["og:availability"]) ??
-    availabilityFrom(s.micro.availability);
+  // A channel label or the first offer in a variant group cannot establish stock.
+  const signals = [offer?.availability, s.meta["product:availability"], s.meta["og:availability"], s.micro.availability]
+    .filter(v => v != null && v !== "").map(availabilityFrom);
+  const grouped = (Array.isArray(o?.offers) && o.offers.length > 1) ||
+    (o && types(o).includes("ProductGroup")) || (offer && types(offer).includes("AggregateOffer"));
+  const availability = !grouped && new Set(signals).size === 1 ? signals[0] : undefined;
   const product: Product = {
     name: clip(o?.name) ?? clip(s.meta["og:title"]) ?? clip(s.micro.name) ?? fallbackName.slice(0, 300),
   };

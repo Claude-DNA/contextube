@@ -31,6 +31,14 @@ export function openapi(site: string) {
     },
     servers: [{ url: `${site}/api/v1`, description: "Production" }],
     paths: {
+      "/commerce": { get: { operationId: "navigateStore", summary: "Browse one store inventory class at a time", parameters: [
+        { name: "site", in: "query", required: true, description: "Public HTTPS origin or demo", schema: {type:"string"} },
+        { name: "profile", in: "query", schema: {type:"string",enum:["store","woocommerce"],default:"store"} },
+        { name: "mode", in: "query", schema: {type:"string",enum:["stock","order"],default:"stock"} },
+        { name: "q", in: "query", schema: {type:"string",maxLength:120} },
+        { name: "budget", in: "query", schema: {type:"integer",minimum:256,maximum:4096,default:512} },
+        { name: "after", in: "query", schema: {type:"integer",minimum:0} },
+      ], responses: {200:{description:"Matching items and next cursor or null",content:{"application/json":{schema:{type:"object"}}}},400:errorResponse,422:errorResponse,502:errorResponse} } },
       "/guide": { get: { operationId: "contextGuide", summary: "Layer 0 routing guide", responses: { 200: { description: "Library guide", content: { "application/json": { schema: { type: "object" } } } } } } },
       "/navigate": { get: { operationId: "navigateContext", summary: "Retrieve focused context from a published work", parameters: [
         { ...idParam, in: "query" },

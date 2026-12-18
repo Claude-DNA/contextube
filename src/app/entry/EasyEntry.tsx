@@ -1,4 +1,5 @@
 "use client";
+import { inventoryMode } from "@/lib/store-catalog";
 import { Calculator } from "../efficiency/Calculator";
 import { Interpret } from "./Interpret";
 import { useState } from "react";
@@ -184,6 +185,7 @@ export function EasyEntry({ scope }: { scope: Scope }) {
             <p className="my-3 text-sm text-gray-400">Compare extracted text and draft layers for one selected page. This preview simulates retrieval using the text layers only. Separate product fields and images are excluded.</p>
             <Calculator samples={rows.filter(r=>r.selected).map(r=>({title:r.title||r.url,store:store&&!!r.commerce,body:r.body,truncated:r.truncated,chunks:r.layers.map((text,k)=>({text,layer:k+1,source_quote:k===1?r.quote:null}))}))}/>
           </details>
+          {store && <p className="text-sm text-gray-300">Selected products · {rows.filter(r=>r.selected && inventoryMode(r.commerce?.product.availability)==="stock").length} in stock · {rows.filter(r=>r.selected && inventoryMode(r.commerce?.product.availability)==="order").length} to order · {rows.filter(r=>r.selected && r.commerce && !inventoryMode(r.commerce.product.availability)).length} outside both catalogs. Confirm availability before export.</p>}
           {rows.map((row, i) => (
             <article
               key={row.url}

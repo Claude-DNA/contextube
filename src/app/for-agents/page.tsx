@@ -85,6 +85,12 @@ export default async function ForAgents() {
         <p>Use <Code>strategy=evidence</Code> to start adaptive reading with passages centered on matching words. Keep the strategy on each subsequent request. Read <Code>X-Context-Guidance</Code> or MCP <Code>_meta.guidance</Code>.</p>
         <p><Code>review</Code> means a passage contains the key terms or you have the full source. Check that it supports your answer. <Code>expand</Code> means more material is available. <Code>exhausted</Code> means no more selections fit. Report missing evidence if needed.</p>
       </Section>
+      <Section title="Commerce Navigator">
+        <Pre>{site + "/api/v1/commerce?site=demo&q=notebook&mode=stock"}</Pre>
+        <p>Use <Code>navigate_store</Code> or the HTTP endpoint with a store’s public HTTPS origin. Start with stock. Request order separately when the shopper can wait. Use short product keywords without personal information. WooCommerce receives the query directly.</p>
+        <p>Pass <Code>next</Code> as <Code>after</Code> with unchanged filters until null, even after empty pages. Each page allows 256–4,096 response tokens. Resolve paths against the merchant origin. Read only the selected IDs. Check current terms with the merchant before recommending.</p>
+        <p>Easy Entry uses <Code>profile=store</Code> with dated snapshots and separate offer files. The WooCommerce pilot uses <Code>profile=woocommerce</Code> with live variants and offers in layer 2. <Link href="/commerce" className="text-blue-400">Test both inventory modes</Link>.</p>
+      </Section>
       <Section title="Four ways to connect">
         <div className="grid sm:grid-cols-2 gap-4">
           {doors.map((d) => (
