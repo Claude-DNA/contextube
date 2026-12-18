@@ -10,7 +10,7 @@ const stop = new Set(
     " ",
   ),
 );
-function terms(text: string) {
+export function terms(text: string) {
   return (
     text
       .normalize("NFKC")

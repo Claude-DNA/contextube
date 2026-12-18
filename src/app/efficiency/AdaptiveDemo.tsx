@@ -2,6 +2,7 @@
 import { useState } from "react";
 export function AdaptiveDemo() {
   const [pages, setPages] = useState<string[]>([]);
+  const [hint, setHint] = useState("");
   const [spent, setSpent] = useState(0);
   const [cursor, setCursor] = useState<string | null>("start");
   const [busy, setBusy] = useState(false);
@@ -15,7 +16,8 @@ export function AdaptiveDemo() {
         "/api/v1/navigate?" +
           new URLSearchParams({
             id: "the-raven",
-            q: "Nevermore",
+            q: "Raven Nevermore",
+            strategy: "evidence",
             budget: "1024",
             cursor,
           }),
@@ -23,6 +25,14 @@ export function AdaptiveDemo() {
       if (!res.ok || !res.headers.has("X-Context-Spent")) throw Error();
       const text = await res.text();
       setPages((prev) => [...prev, text.replace(/^Next: \d\.[\w-]{16}\n/, "")]);
+      const signal = res.headers.get("X-Context-Guidance");
+      setHint(
+        signal === "review"
+          ? "Review this passage. Check who speaks and what they say."
+          : signal === "expand"
+            ? "More passages are available if you need evidence."
+            : "No more passages fit. Check the selections before answering.",
+      );
       setSpent(Number(res.headers.get("X-Context-Spent")));
       setCursor(res.headers.get("X-Context-Next"));
     } catch {
@@ -38,8 +48,8 @@ export function AdaptiveDemo() {
     >
       <h2 className="text-xl font-semibold">Try adaptive reading</h2>
       <p>
-        Find “Nevermore” in <i>The Raven</i>. Read one selection at a time and
-        stop when you have enough evidence.
+        Find where the raven says “Nevermore” in <i>The Raven</i>. Read one
+        selection at a time and stop when you have enough evidence.
       </p>
       <div
         className="flex flex-wrap items-center justify-between gap-2 text-sm text-emerald-200"
@@ -70,6 +80,11 @@ export function AdaptiveDemo() {
           </p>
         </details>
       ))}
+      {hint && (
+        <p role="status" className="text-emerald-200 text-sm">
+          {hint}
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
       <div className="flex flex-wrap items-center gap-4">
         {cursor ? (
@@ -95,6 +110,7 @@ export function AdaptiveDemo() {
               setCursor("start");
               setPages([]);
               setSpent(0);
+              setHint("");
               setError("");
             }}
           >

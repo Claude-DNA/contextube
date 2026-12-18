@@ -100,6 +100,7 @@ export function layerZero(profile: Profile) {
             scope: "Navigator response text",
           },
           adaptive: "Optional cursor=start targets 256 tokens initially. Stop when evidence suffices. Only if the first line begins with Next: repeat the same request with that cursor for additional context. Budget covers all response texts combined. Restart on HTTP 409.",
+          evidence:"Set strategy=evidence for adaptive source retrieval. Keep strategy on follow-ups. X-Context-Guidance or MCP _meta.guidance suggests review, expand or exhausted. Check the source before answering. Keyword overlap does not establish correctness.",
           intents: intentions,
         }
       : {}),

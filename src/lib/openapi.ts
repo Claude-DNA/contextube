@@ -36,6 +36,7 @@ export function openapi(site: string) {
         { ...idParam, in: "query" },
         { name: "q", in: "query", required: true, schema: { type: "string", minLength: 1, maxLength: 500 } },
         { name: "budget", in: "query", schema: { type: "integer", minimum: 128, maximum: 4096, default: 1024 } },
+        { name: "strategy", in: "query", description: "Evidence starts adaptive reading with source-centered windows and X-Context-Guidance (review, expand, exhausted).", schema: { type: "string", enum: ["standard","evidence"], default:"standard" } },
         { name: "cursor", in: "query", description: "Use start for adaptive retrieval, then X-Context-Next with the same parameters until sufficient. The response budget is cumulative.", schema: { type: "string" } },
         { name: "intent", in: "query", schema: { type: "string", enum: ["auto", "detail", "overview", "evidence", "connections"], default: "auto" } },
       ], responses: { 200: { description: "Selected text within the o200k_base token budget", content: { "text/plain": { schema: { type: "string" } } } }, 400: errorResponse, 404: errorResponse, 409: errorResponse, 422: errorResponse } } },

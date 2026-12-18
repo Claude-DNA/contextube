@@ -1,0 +1,44 @@
+[
+  {
+    "budget": 512,
+    "eligible": 207,
+    "retained": 111,
+    "earlyReviews": 8,
+    "premature": 0,
+    "unsupported": 0,
+    "hits": 111,
+    "requests": 405,
+    "early": 108810,
+    "all": 110936,
+    "retry": 2155223,
+    "netReduction": 31.4
+  },
+  {
+    "budget": 1024,
+    "eligible": 207,
+    "retained": 125,
+    "earlyReviews": 8,
+    "premature": 0,
+    "unsupported": 0,
+    "hits": 125,
+    "requests": 600,
+    "early": 206801,
+    "all": 211743,
+    "retry": 2076145,
+    "netReduction": 33.9
+  },
+  {
+    "budget": 2048,
+    "eligible": 207,
+    "retained": 138,
+    "earlyReviews": 8,
+    "premature": 0,
+    "unsupported": 0,
+    "hits": 138,
+    "requests": 771,
+    "early": 376501,
+    "all": 385661,
+    "retry": 2004539,
+    "netReduction": 36.2
+  }
+]

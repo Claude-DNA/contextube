@@ -32,9 +32,10 @@ export const GET = handle(async (req) => {
             "X-Context-Remaining": String(parsed.data.budget - r.spent),
           }
         : {}),
+      ...(r.guidance ? { "X-Context-Guidance": r.guidance } : {}),
       ...(r.next ? { "X-Context-Next": r.next } : {}),
       "Access-Control-Expose-Headers":
-        "X-Context-Tokens, X-Context-Intent, X-Context-Matches, X-Context-Next, X-Context-Spent, X-Context-Remaining",
+        "X-Context-Tokens, X-Context-Intent, X-Context-Matches, X-Context-Next, X-Context-Guidance, X-Context-Spent, X-Context-Remaining",
     },
   });
 });
