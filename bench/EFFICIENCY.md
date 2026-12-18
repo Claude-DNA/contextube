@@ -1,0 +1,16 @@
+# Retrieval efficiency, version 1
+
+Run from the repository root after npm ci with Node 24.
+
+```sh
+npx tsx bench/efficiency.ts
+npx tsx --test tests/efficiency.test.ts
+```
+
+The runner uses the existing seven works from seed/sources, their editorial layers from seed and the 213 questions from bench/questions2.json. It writes the calculator table in src/app/efficiency/summary.json and a per-question audit trail in public/efficiency-results.json. IDs are one-based positions within each work. The evidence field is used only to score the final selections. No answer choice, model answer or reference phrase participates in ranking.
+
+For each question, compare the full original with two independent, single-request simulations at budgets of 512, 1024 and 2048 context tokens. One ranks 95-word passages with a stride of 75. The other adds editorial chunks and a short layer guide. Both score unique matched question terms with inverse source-passage frequency and a length penalty. Both greedily fit complete blocks, avoiding unnecessary processing of short originals. P labels are one-based source windows. L labels indicate layer and one-based chunk position. The online calculator applies the same procedure to a single scan excerpt and its current draft layers. Store mode uses the existing static Entry profile. Separate commerce metadata, images and the WooCommerce live profile are outside this benchmark.
+
+Count the trimmed question and payload separately with gpt-tokenizer o200k_base, including labels and navigation. The budget covers the payload only. If an item has no matching passage it is not reported as a successful saving. For evidence comparisons, normalize Unicode, punctuation, whitespace and case and require the reference text to appear as a contiguous substring of a single field. Six references could not be found in their own originals and are excluded from aggregate counts for all methods.
+
+The retry scenario assumes an external check that can recognize every missing phrase, with a fresh full-text request including the question on each miss. Reduction = 100 × (1 − total including retries / full baseline), weighted by token counts. This is a sensitivity test, not a production agent's ability to know when information is missing. No model was invoked. Conversation carryover, answer generation, tool transport, inference cost, cache effects and preparation costs are not measured. The English lexical heuristic can miss paraphrases and languages without whitespace. The existing answer-quality study in RESULTS.md is a different experiment.

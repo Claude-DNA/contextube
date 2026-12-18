@@ -1,4 +1,5 @@
 "use client";
+import { Calculator } from "../efficiency/Calculator";
 import { Interpret } from "./Interpret";
 import { useState } from "react";
 import {
@@ -178,6 +179,11 @@ export function EasyEntry({ scope }: { scope: Scope }) {
             suggestions use excerpts and links. Add your own interpretation and
             check references to excluded pages.
           </p>
+          <details className="rounded-xl border border-gray-700 p-4">
+            <summary className="cursor-pointer font-semibold text-amber-300">Token efficiency calculator</summary>
+            <p className="my-3 text-sm text-gray-400">Compare extracted text and draft layers for one selected page. This preview simulates retrieval using the text layers only. Separate product fields and images are excluded.</p>
+            <Calculator samples={rows.filter(r=>r.selected).map(r=>({title:r.title||r.url,store:store&&!!r.commerce,body:r.body,truncated:r.truncated,chunks:r.layers.map((text,k)=>({text,layer:k+1,source_quote:k===1?r.quote:null}))}))}/>
+          </details>
           {rows.map((row, i) => (
             <article
               key={row.url}

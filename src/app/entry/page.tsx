@@ -52,6 +52,7 @@ export default function EntryPage() {
   }
   return (
     <Page title="Entry" lead="Publish structured context for AI while keeping your knowledge on your own website. Choose what to share and how to create it.">
+      <a href="/efficiency" className="inline-block mb-6 text-amber-300 underline underline-offset-4">Try the token efficiency calculator →</a>
       <div className="grid gap-4 md:grid-cols-3 mb-10">
         {[
           ["Easy Entry", "Enter a URL, select content, generate and download a deployment package.", "Preview available"],
@@ -65,7 +66,7 @@ export default function EntryPage() {
           </section>
         ))}
       </div>
-      <section className="space-y-5 rounded-xl border border-gray-800 p-6">
+      <section id="scan" className="scroll-mt-20 space-y-5 rounded-xl border border-gray-800 p-6">
         <h2 className="text-2xl font-bold">Configure your Context Scope</h2>
         <label className="block">Website URL
           <input type="url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://example.com" className="block w-full mt-2 rounded border border-gray-700 bg-gray-900 p-3" />
@@ -88,4 +89,3 @@ export default function EntryPage() {
     </Page>
   );
 }
-

@@ -1,0 +1,59 @@
+[
+  {
+    "budget": 512,
+    "questions": 213,
+    "eligible": 207,
+    "full": 3140332,
+    "search": {
+      "tokens": 102828,
+      "hits": 119,
+      "retry": 2083499,
+      "netReduction": 33.7
+    },
+    "layered": {
+      "tokens": 105302,
+      "hits": 113,
+      "retry": 2008721,
+      "netReduction": 36
+    },
+    "empty": 0
+  },
+  {
+    "budget": 1024,
+    "questions": 213,
+    "eligible": 207,
+    "full": 3140332,
+    "search": {
+      "tokens": 198904,
+      "hits": 139,
+      "retry": 1761124,
+      "netReduction": 43.9
+    },
+    "layered": {
+      "tokens": 203185,
+      "hits": 137,
+      "retry": 1787271,
+      "netReduction": 43.1
+    },
+    "empty": 0
+  },
+  {
+    "budget": 2048,
+    "questions": 213,
+    "eligible": 207,
+    "full": 3140332,
+    "search": {
+      "tokens": 374823,
+      "hits": 156,
+      "retry": 1728759,
+      "netReduction": 44.9
+    },
+    "layered": {
+      "tokens": 380688,
+      "hits": 154,
+      "retry": 1685210,
+      "netReduction": 46.3
+    },
+    "empty": 0
+  }
+]
