@@ -15,7 +15,10 @@ export const GET = handle(async (req) => {
     );
   const r = await navigateWork(parsed.data);
   if (!r) return error(404, "not_found", "Published work not found.");
-  if ("error" in r) return error(422, "too_large", r.error);
+  if ("error" in r)
+    return r.stale
+      ? error(409, "invalid_cursor", r.error)
+      : error(422, "too_large", r.error);
   return new Response(r.payload, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
@@ -23,8 +26,15 @@ export const GET = handle(async (req) => {
       "X-Context-Tokens": String(r.input),
       "X-Context-Intent": r.intent,
       "X-Context-Matches": String(r.ids.length),
+      ...(r.spent !== undefined
+        ? {
+            "X-Context-Spent": String(r.spent),
+            "X-Context-Remaining": String(parsed.data.budget - r.spent),
+          }
+        : {}),
+      ...(r.next ? { "X-Context-Next": r.next } : {}),
       "Access-Control-Expose-Headers":
-        "X-Context-Tokens, X-Context-Intent, X-Context-Matches",
+        "X-Context-Tokens, X-Context-Intent, X-Context-Matches, X-Context-Next, X-Context-Spent, X-Context-Remaining",
     },
   });
 });

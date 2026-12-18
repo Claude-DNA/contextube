@@ -29,6 +29,7 @@ export async function GET() {
 ## Start with Layer 0
 GET ${site}/.well-known/contextube-guide.json
 For one known work, use GET ${site}/api/v1/navigate?id={slug}&q={question}&budget=1024
+Append &cursor=start for adaptive reading. If evidence is insufficient and X-Context-Next exists, replace start with its value. Keep other parameters unchanged. The budget covers all pages together.
 Use intent=detail, overview, connections, evidence or auto. Check source evidence before answering.
 
 ## How to Use

@@ -75,6 +75,11 @@ export default async function ForAgents() {
         <Pre>{site + "/api/v1/navigate?id=" + example + "&q=main%20theme&budget=512"}</Pre>
         <p>Use <Code>context_guide</Code> and <Code>navigate_context</Code> over MCP. <Link className="text-blue-400" href="/efficiency">Compare retrieval methods</Link>.</p>
       </Section>
+      <Section title="Read in stages">
+        <Pre>{site + "/api/v1/navigate?id=the-raven&q=Nevermore&budget=1024&cursor=start"}</Pre>
+        <p>The first page targets 256 tokens. If a complete block needs more room, Navigator tries the next size. Stop once you have enough evidence. Otherwise use <Code>X-Context-Next</Code> as the next cursor with the same arguments. MCP shows the cursor on the first line. No cursor means the selection is complete.</p>
+        <p><Code>X-Context-Spent</Code> counts response text across pages. Repeating a cursor replays the same page. A changed question, budget or revision requires a fresh start. Count repeated requests and conversation history separately.</p>
+      </Section>
       <Section title="Four ways to connect">
         <div className="grid sm:grid-cols-2 gap-4">
           {doors.map((d) => (

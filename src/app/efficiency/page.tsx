@@ -1,3 +1,5 @@
+import adaptive from "./adaptive.json";
+import { AdaptiveDemo } from "./AdaptiveDemo";
 import { readFileSync } from "node:fs";
 import Link from "next/link";
 import { Calculator } from "./Calculator";
@@ -45,6 +47,18 @@ export default function Efficiency() {
         </p>
       </header>
       <Calculator samples={[sample]} demo />
+      <AdaptiveDemo />
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold">Stopping early</h2>
+        <p className="text-gray-300">This simulation stops as soon as a known reference phrase appears. An agent without the reference may stop too soon or keep reading. Each request counts the question, returned text and any repeated cursor. A miss adds a full reread in the last column.</p>
+        <div className="overflow-x-auto rounded-xl border border-gray-800">
+          <table className="w-full text-right text-sm tabular-nums">
+          <thead className="text-gray-400"><tr>{["Budget","Phrase found","Read all pages","Stop early","Savings with retries"].map(h=><th className="p-3" key={h}>{h}</th>)}</tr></thead>
+          <tbody>{adaptive.map(r=><tr key={r.budget} className="border-t border-gray-800"><td className="p-3">{r.budget}</td><td className="p-3">{r.hits} / {r.eligible}</td><td className="p-3">{r.all.toLocaleString("en-US")}</td><td className="p-3">{r.early.toLocaleString("en-US")}</td><td className="p-3 text-emerald-300">{r.netReduction}%</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p className="text-sm text-gray-400">Token totals cover 207 questions. Savings compare against reading the full works. Fixed Navigator retained more reference phrases at each tested budget. <a className="text-blue-400" href="/adaptive-results.json" download>Download adaptive results</a></p>
+      </section>
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">
           How often did the evidence survive?
