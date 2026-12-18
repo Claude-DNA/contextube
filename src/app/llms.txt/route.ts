@@ -29,6 +29,7 @@ export async function GET() {
 ## Start with Layer 0
 GET ${site}/.well-known/contextube-guide.json
 For one known work, use GET ${site}/api/v1/navigate?id={slug}&q={question}&budget=1024
+For source evidence, append &strategy=evidence. Keep it on each page. X-Context-Guidance suggests review, expand or exhausted. Verify source support yourself.
 Append &cursor=start for adaptive reading. If evidence is insufficient and X-Context-Next exists, replace start with its value. Keep other parameters unchanged. The budget covers all pages together.
 Use intent=detail, overview, connections, evidence or auto. Check source evidence before answering.
 

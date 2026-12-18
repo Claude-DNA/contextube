@@ -1,3 +1,4 @@
+import evidence from "./evidence.json";
 import adaptive from "./adaptive.json";
 import { AdaptiveDemo } from "./AdaptiveDemo";
 import { readFileSync } from "node:fs";
@@ -48,6 +49,17 @@ export default function Efficiency() {
       </header>
       <Calculator samples={[sample]} demo />
       <AdaptiveDemo />
+      <section className="space-y-4" id="evidence">
+        <h2 className="text-2xl font-bold">Finding supporting passages</h2>
+        <p className="text-gray-300">We tested 207 questions on seven works. Evidence mode gives uncommon words more weight when they occur together. The simulated reader pauses when one source passage contains all the key terms and checks the reference phrase only afterward.</p>
+        <div className="overflow-x-auto rounded-xl border border-gray-800">
+          <table className="w-full text-right text-sm tabular-nums">
+          <thead className="text-gray-400"><tr>{["Budget","Adaptive hits","Evidence hits at review or end","Fixed Navigator hits","Early reviews","Missed by stopping early"].map(h=><th className="p-3" key={h}>{h}</th>)}</tr></thead>
+          <tbody>{evidence.map(r=><tr key={r.budget} className="border-t border-gray-800"><td className="p-3">{r.budget}</td><td className="p-3">{adaptive.find(a=>a.budget===r.budget)?.hits}</td><td className="p-3 text-emerald-300">{r.retained}</td><td className="p-3">{results.find(a=>a.budget===r.budget)?.navigator.hits}</td><td className="p-3">{r.earlyReviews}</td><td className="p-3">{r.premature}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p className="text-sm text-gray-400">A hit means the reference phrase appeared in a single field. Early misses count phrases available on a later page. This small sample cannot establish answer accuracy. <a className="text-blue-400" href="/evidence-results.json" download>Download evidence results</a></p>
+      </section>
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Stopping early</h2>
         <p className="text-gray-300">This simulation stops as soon as a known reference phrase appears. An agent without the reference may stop too soon or keep reading. Each request counts the question, returned text and any repeated cursor. A miss adds a full reread in the last column.</p>

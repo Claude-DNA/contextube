@@ -1,3 +1,4 @@
+import { guidance, type Guidance } from "./evidence";
 import { adaptivePages, revision } from "./adaptive";
 import { z } from "zod";
 import { getContent, getAllChunks } from "./content";
@@ -12,6 +13,7 @@ export const navigationInput = z.object({
     .string()
     .regex(/^(?:start|[1-4]\.[a-zA-Z0-9_-]{16})$/)
     .optional(),
+  strategy: z.enum(["standard", "evidence"]).default("standard"),
   intent: z.enum(intentions).default("auto"),
 });
 export async function navigateWork({
@@ -19,11 +21,13 @@ export async function navigateWork({
   q,
   budget,
   intent,
+  strategy,
   cursor,
 }: z.infer<typeof navigationInput>): Promise<
   | null
   | { error: string; stale?: boolean }
   | {
+      guidance?: Guidance;
       payload: string;
       ids: string[];
       input: number;
@@ -59,7 +63,7 @@ export async function navigateWork({
           .join("\n\n");
   const notes = chunks.filter((c) => c.chunk_type !== "narrative");
   const run = navigatorFor(body, notes);
-  if (!cursor)
+  if (!cursor && strategy === "standard")
     return { ...run(q, budget, intent), spent: undefined, next: null };
   const pages = adaptivePages(
     run,
@@ -67,11 +71,24 @@ export async function navigateWork({
     q,
     budget,
     intent,
+    strategy,
   );
-  return (
-    pages.find((p) => p.cursor === cursor) ?? {
-      error: "Cursor expired or mismatched. Restart with cursor=start.",
-      stale: true,
-    }
-  );
+  const page = pages.find((p) => p.cursor === (cursor ?? "start"));
+  if (page)
+    return strategy === "evidence"
+      ? {
+          ...page,
+          guidance: guidance(
+            q,
+            page.passages,
+            page.ids,
+            page.next,
+            page.intent,
+          ),
+        }
+      : page;
+  return {
+    error: "Cursor expired or mismatched. Restart with cursor=start.",
+    stale: true,
+  };
 }

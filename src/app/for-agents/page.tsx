@@ -80,6 +80,11 @@ export default async function ForAgents() {
         <p>The first page targets 256 tokens. If a complete block needs more room, Navigator tries the next size. Stop once you have enough evidence. Otherwise use <Code>X-Context-Next</Code> as the next cursor with the same arguments. MCP shows the cursor on the first line. No cursor means the selection is complete.</p>
         <p><Code>X-Context-Spent</Code> counts response text across pages. Repeating a cursor replays the same page. A changed question, budget or revision requires a fresh start. Count repeated requests and conversation history separately.</p>
       </Section>
+      <Section title="Check supporting passages">
+        <Pre>{site + "/api/v1/navigate?id=the-raven&q=midnight%20dreary&budget=1024&strategy=evidence"}</Pre>
+        <p>Use <Code>strategy=evidence</Code> to start adaptive reading with passages centered on matching words. Keep the strategy on each subsequent request. Read <Code>X-Context-Guidance</Code> or MCP <Code>_meta.guidance</Code>.</p>
+        <p><Code>review</Code> means a passage contains the key terms or you have the full source. Check that it supports your answer. <Code>expand</Code> means more material is available. <Code>exhausted</Code> means no more selections fit. Report missing evidence if needed.</p>
+      </Section>
       <Section title="Four ways to connect">
         <div className="grid sm:grid-cols-2 gap-4">
           {doors.map((d) => (
