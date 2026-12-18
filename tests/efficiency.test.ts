@@ -54,7 +54,7 @@ test("no false savings for empty results, invalid inputs or short originals", ()
 test("budgets include identifiers and instructions even for special-token literals", () => {
   for (const budget of [64, 128, 256, 512, 1024, 2048]) {
     const r = measure("journal <|endoftext|>", budget);
-    for (const m of [r.search, r.layered])
+    for (const m of [r.search, r.layered, r.navigator])
       assert.ok(tokens(m.payload) <= budget);
   }
   assert(checkEvidence(["One, TWO!"], "one two"));
@@ -74,7 +74,7 @@ test("public results and displayed totals reconcile", () => {
         r.eligible && r.budget === row.budget,
     );
     assert.equal(group.length, row.eligible);
-    for (const k of ["search", "layered"]) {
+    for (const k of ["search", "layered", "navigator"]) {
       const retry = group.reduce(
         (n: number, r: Record<string, number>) =>
           n + r[k] + (r[k + "Hit"] ? 0 : r.full),

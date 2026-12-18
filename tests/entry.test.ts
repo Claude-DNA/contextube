@@ -93,10 +93,15 @@ test("scan, review, validate and export only selected items", async () => {
   const files = unzipSync(archive(pkg));
   const path = pkg.index.items[0].path.slice(1);
   assert.deepEqual(Object.keys(files).sort(), [
+    ".well-known/contextube-guide.json",
     ".well-known/contextube.json",
     "context/index.json",
     path,
+    ...[1,2,3,4,5].map(n=>"context/layers/"+pkg.items[0].id+"/"+n+".json"),
   ]);
+  const read=(key:string)=>JSON.parse(strFromU8(files[key]));
+  assert.equal(read(".well-known/contextube-guide.json").profile,"publication");
+  assert.equal(read("context/layers/"+pkg.items[0].id+"/4.json").chunks[0].text,"Publisher synthesis");
   assert.deepEqual(JSON.parse(strFromU8(files[path])), pkg.items[0]);
   rows[0].quote = "This was never on the page";
   await assert.rejects(buildPackage(rows, "Example"), /exact quote/);

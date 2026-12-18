@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: { default: "ConteXtube — Structured Narratives for AI", template: "%s — ConteXtube" },
   description:
     "Human-made interpretations of literature, essays and ideas, in five layers of depth, for readers and for AI agents.",
-  alternates: { types: { "text/plain": "/llms.txt" } },
+  alternates: { types: { "application/json": "/.well-known/contextube-guide.json", "text/plain": "/llms.txt" } },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

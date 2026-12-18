@@ -29,8 +29,7 @@ export default async function ForAgents() {
       accent: "text-blue-400",
       body: (
         <>
-          Add ConteXtube as a remote MCP server at <Code>{site}/api/mcp</Code>. Six tools: search, browse, read a work, read one layer, assemble to a
-          budget and list collections. Setup for Claude Desktop and stdio-only clients is in the <Link href="/docs/mcp" className="text-blue-400 hover:underline">MCP docs</Link>.
+          Add ConteXtube as a remote MCP server at <Code>{site}/api/mcp</Code>. Use the guide to pick a layer or request focused passages. Setup for Claude Desktop and stdio-only clients is in the <Link href="/docs/mcp" className="text-blue-400 hover:underline">MCP docs</Link>.
         </>
       ),
     },
@@ -71,6 +70,11 @@ export default async function ForAgents() {
       title="For Agents"
       lead="Agents waste most of their context on raw text. ConteXtube gives them a person's reading of a work, split into five depths, so an agent takes exactly as much as its task needs, attributed to the person who wrote it."
     >
+      <Section title="Layer 0 and Navigator">
+        <p>Read the <Link className="text-blue-400" href="/.well-known/contextube-guide.json">layer guide</Link> once. For a known work, ask Navigator a focused question. It returns source passages and editorial notes within 128 to 4,096 tokens, counting labels and instructions. Check the evidence before answering.</p>
+        <Pre>{site + "/api/v1/navigate?id=" + example + "&q=main%20theme&budget=512"}</Pre>
+        <p>Use <Code>context_guide</Code> and <Code>navigate_context</Code> over MCP. <Link className="text-blue-400" href="/efficiency">Compare retrieval methods</Link>.</p>
+      </Section>
       <Section title="Four ways to connect">
         <div className="grid sm:grid-cols-2 gap-4">
           {doors.map((d) => (

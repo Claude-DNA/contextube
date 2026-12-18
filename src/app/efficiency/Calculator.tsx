@@ -15,6 +15,7 @@ function Report({ r }: { r: Comparison }) {
     ["Full source", r.full, "bg-slate-400"],
     ["Passages only", r.search, "bg-sky-400"],
     ["Layers + passages", r.layered, "bg-amber-300"],
+    ["Navigator", r.navigator, "bg-emerald-400"],
   ] as const;
   function download() {
     const a = document.createElement("a");
@@ -51,7 +52,7 @@ function Report({ r }: { r: Comparison }) {
         role="status"
       >
         <p className="text-lg font-semibold">
-          {r.reduction === null
+          Layers + passages · {r.reduction === null
             ? "Try a larger budget or different terms"
             : resultLabel(r.reduction) + " on the first pass"}
         </p>
@@ -61,7 +62,7 @@ function Report({ r }: { r: Comparison }) {
         </p>
         {r.layered.ids[0] === "full" ? (
           <p>
-            The full source fits the budget, so both methods use it directly.
+            The full source fits the budget, so both baseline methods use it directly.
           </p>
         ) : null}
         {!r.probes.length ? (
@@ -77,7 +78,7 @@ function Report({ r }: { r: Comparison }) {
         ) : (
           <>
             <p className={r.retained ? "text-emerald-300" : "text-amber-200"}>
-              {r.retained
+              Layers + passages · {r.retained
                 ? "All required phrases retained."
                 : "Missing evidence. A full reread may be needed."}
             </p>
@@ -90,7 +91,8 @@ function Report({ r }: { r: Comparison }) {
                     (r.search.checks.every(Boolean) ? 0 : r.full.total),
                 )}
               </b>
-              .
+              . Navigator ({r.navigator.intent}) uses{" "}
+              <b>{fmt(r.navigator.total + (r.navigator.checks.every(Boolean) ? 0 : r.full.total))}</b> tokens.
             </p>
           </>
         )}

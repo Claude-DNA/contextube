@@ -1,4 +1,5 @@
 // Store mode (Contextube Commerce). Run: npx tsx --test tests/commerce.test.ts
+import { unzipSync, strFromU8 } from "fflate";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { extract } from "../src/lib/entry-scan";
@@ -59,10 +60,18 @@ test("store packages need who it suits, what it solves and when to avoid it", as
   assert.equal(pkg.manifest.category, "store");
   assert.deepEqual(pkg.items[0].commerce?.works_with, [{ name: "Strop", url: "https://shop.example/strop" }]);
   assert.equal(validateContextPackage(pkg).valid, true);
-  assert.ok(archive(pkg).length > 0);
+  const files = unzipSync(archive(pkg));
+  const read = (name: string) => JSON.parse(strFromU8(files[name]));
+  assert.equal(read(".well-known/contextube-guide.json").profile, "store");
+  assert.deepEqual(read("context/offers/" + pkg.items[0].id + ".json"), pkg.items[0].commerce);
+  for (let layer = 1; layer <= 5; layer++) {
+    const data = read("context/layers/" + pkg.items[0].id + "/" + layer + ".json");
+    assert.deepEqual(data.chunks.map((c: {layer: number}) => c.layer), [layer]);
+  }
 
   const plain = await buildPackage([row], "Hide & Awl", false);
   assert.equal(plain.items[0].commerce, undefined);
+  assert.ok(!Object.keys(unzipSync(archive(plain))).some(file => file.startsWith("context/offers/")));
   assert.equal(plain.manifest.category, undefined);
 });
 
