@@ -1,3 +1,4 @@
+import {storeCatalog} from "./store-catalog";
 import { GUIDE_PATH, layerZero } from "./layer-zero";
 import { zipSync, strToU8 } from "fflate";
 import {
@@ -150,6 +151,10 @@ export function archive(pkg: ContextPackage) {
   add(MANIFEST_PATH, pkg.manifest);
   add(pkg.manifest.index, pkg.index);
   add(GUIDE_PATH, layerZero(pkg.manifest.category === "store" ? "store" : "publication"));
+  if(pkg.manifest.category==="store"){
+    for(const mode of ["stock","order"] as const)
+      files["context/catalog/"+mode+".json"]=strToU8(JSON.stringify(storeCatalog(pkg,mode)));
+  }
   for (const item of pkg.items) {
     add("/context/items/" + item.id + ".json", item);
     for (let layer = 1; layer <= 5; layer++) {

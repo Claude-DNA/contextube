@@ -86,6 +86,7 @@ type Read = (url: URL, robots: boolean) => Promise<Reply>;
 export async function pinnedReader(
   host: string,
   signal: AbortSignal,
+  format: "html" | "json" = "html",
 ): Promise<Read> {
   const addresses = await Promise.race([
     resolve4(host),
@@ -105,11 +106,11 @@ export async function pinnedReader(
           hostname: addresses[0],
           servername: host,
           agent: false,
-          path: url.pathname,
+          path: url.pathname + (format === "json" ? url.search : ""),
           headers: {
             Host: host,
             "User-Agent": agent + "/1.0",
-            Accept: robots ? "text/plain" : "text/html",
+            Accept: robots ? "text/plain" : format === "json" ? "application/json" : "text/html",
             "Accept-Encoding": "identity",
           },
           signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
@@ -123,7 +124,7 @@ export async function pinnedReader(
           }
           const mime = res.headers["content-type"] || "";
           if (
-            (!robots && !/^text\/html\b/i.test(mime)) ||
+            (!robots && !(format === "json" ? /^application\/json(?:;|$)/i : /^text\/html\b/i).test(mime)) ||
             (robots && /html/i.test(mime)) ||
             (res.headers["content-encoding"] || "identity") !== "identity"
           ) {

@@ -33,6 +33,10 @@ For source evidence, append &strategy=evidence. Keep it on each page. X-Context-
 Append &cursor=start for adaptive reading. If evidence is insufficient and X-Context-Next exists, replace start with its value. Keep other parameters unchanged. The budget covers all pages together.
 Use intent=detail, overview, connections, evidence or auto. Check source evidence before answering.
 
+## Commerce Navigator
+GET ${site}/api/v1/commerce?site=demo&q=notebook&mode=stock
+Replace demo with a public HTTPS store origin. Use profile=woocommerce for the live plugin. Request mode=order separately only when waiting is acceptable. Verify dated offers.
+
 ## How to Use
 
 Base URL: ${site}/api/v1 (no key needed for reading)
