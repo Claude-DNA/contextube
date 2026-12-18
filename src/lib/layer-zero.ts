@@ -99,6 +99,7 @@ export function layerZero(profile: Profile) {
             encoding: "o200k_base",
             scope: "Navigator response text",
           },
+          adaptive: "Optional cursor=start targets 256 tokens initially. Stop when evidence suffices. Only if the first line begins with Next: repeat the same request with that cursor for additional context. Budget covers all response texts combined. Restart on HTTP 409.",
           intents: intentions,
         }
       : {}),

@@ -1,0 +1,32 @@
+[
+  {
+    "budget": 512,
+    "eligible": 207,
+    "hits": 104,
+    "requests": 319,
+    "early": 84951,
+    "all": 111533,
+    "retry": 2116941,
+    "netReduction": 32.6
+  },
+  {
+    "budget": 1024,
+    "eligible": 207,
+    "hits": 122,
+    "requests": 423,
+    "early": 138936,
+    "all": 213144,
+    "retry": 1977373,
+    "netReduction": 37
+  },
+  {
+    "budget": 2048,
+    "eligible": 207,
+    "hits": 132,
+    "requests": 504,
+    "early": 221784,
+    "all": 390738,
+    "retry": 1869675,
+    "netReduction": 40.5
+  }
+]
