@@ -16,6 +16,13 @@
       "retry": 2008721,
       "netReduction": 36
     },
+    "navigator": {
+      "tokens": 105344,
+      "hits": 107,
+      "retry": 2155772,
+      "netReduction": 31.4
+    },
+    "navigatorEmpty": 0,
     "empty": 0
   },
   {
@@ -35,6 +42,13 @@
       "retry": 1787271,
       "netReduction": 43.1
     },
+    "navigator": {
+      "tokens": 203751,
+      "hits": 134,
+      "retry": 1950037,
+      "netReduction": 37.9
+    },
+    "navigatorEmpty": 0,
     "empty": 0
   },
   {
@@ -54,6 +68,13 @@
       "retry": 1685210,
       "netReduction": 46.3
     },
+    "navigator": {
+      "tokens": 379678,
+      "hits": 151,
+      "retry": 1796054,
+      "netReduction": 42.8
+    },
+    "navigatorEmpty": 0,
     "empty": 0
   }
 ]

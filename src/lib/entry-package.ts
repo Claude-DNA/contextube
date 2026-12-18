@@ -1,3 +1,4 @@
+import { GUIDE_PATH, layerZero } from "./layer-zero";
 import { zipSync, strToU8 } from "fflate";
 import {
   packageSchema,
@@ -148,7 +149,17 @@ export function archive(pkg: ContextPackage) {
   }
   add(MANIFEST_PATH, pkg.manifest);
   add(pkg.manifest.index, pkg.index);
-  for (const item of pkg.items)
+  add(GUIDE_PATH, layerZero(pkg.manifest.category === "store" ? "store" : "publication"));
+  for (const item of pkg.items) {
     add("/context/items/" + item.id + ".json", item);
+    for (let layer = 1; layer <= 5; layer++) {
+      const chunks = item.content.chunks.filter(c => c.layer === layer);
+      add("/context/layers/" + item.id + "/" + layer + ".json", {
+        source: item.source_url, layer, chunks,
+        ...(item.commerce?.sponsored ? { sponsored: item.commerce.sponsored } : {}),
+      });
+    }
+    if (item.commerce) add("/context/offers/" + item.id + ".json", item.commerce);
+  }
   return zipSync(files);
 }

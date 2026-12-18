@@ -12,6 +12,11 @@ type Result = {
   full: number;
   search: number;
   layered: number;
+  navigator: number;
+  navigatorHit: boolean;
+  navigatorEmpty: boolean;
+  selected: string[];
+  intent: string;
   searchHit: boolean;
   layeredHit: boolean;
   empty: boolean;
@@ -33,6 +38,11 @@ for (const slug of Object.keys(questions)) {
         full: r.full.total,
         search: r.search.total,
         layered: r.layered.total,
+        navigator: r.navigator.total,
+        navigatorHit: r.navigator.checks[0],
+        navigatorEmpty: r.navigator.empty,
+        selected: r.navigator.ids,
+        intent: r.navigator.intent,
         searchHit: r.search.checks[0],
         layeredHit: r.layered.checks[0],
         empty: r.layered.empty,
@@ -43,11 +53,18 @@ for (const slug of Object.keys(questions)) {
 }
 function summarize(group: Result[]) {
   const eligible = group.filter((x) => x.eligible);
-  const sum = (key: "full" | "search" | "layered") =>
+  const sum = (key: "full" | "search" | "layered" | "navigator") =>
     eligible.reduce((n, r) => n + r[key], 0);
-  const method = (key: "search" | "layered") => {
+  const method = (key: "search" | "layered" | "navigator") => {
     const misses = eligible.filter(
-      (x) => !x[key === "search" ? "searchHit" : "layeredHit"],
+      (x) =>
+        !x[
+          key === "search"
+            ? "searchHit"
+            : key === "layered"
+              ? "layeredHit"
+              : "navigatorHit"
+        ],
     );
     const retry = sum(key) + misses.reduce((s, x) => s + x.full, 0);
     return {
@@ -63,6 +80,8 @@ function summarize(group: Result[]) {
     full: sum("full"),
     search: method("search"),
     layered: method("layered"),
+    navigator: method("navigator"),
+    navigatorEmpty: eligible.filter((x) => x.navigatorEmpty).length,
     empty: eligible.filter((x) => x.empty).length,
   };
 }

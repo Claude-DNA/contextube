@@ -31,6 +31,13 @@ export function openapi(site: string) {
     },
     servers: [{ url: `${site}/api/v1`, description: "Production" }],
     paths: {
+      "/guide": { get: { operationId: "contextGuide", summary: "Layer 0 routing guide", responses: { 200: { description: "Library guide", content: { "application/json": { schema: { type: "object" } } } } } } },
+      "/navigate": { get: { operationId: "navigateContext", summary: "Retrieve focused context from a published work", parameters: [
+        { ...idParam, in: "query" },
+        { name: "q", in: "query", required: true, schema: { type: "string", minLength: 1, maxLength: 500 } },
+        { name: "budget", in: "query", schema: { type: "integer", minimum: 128, maximum: 4096, default: 1024 } },
+        { name: "intent", in: "query", schema: { type: "string", enum: ["auto", "detail", "overview", "evidence", "connections"], default: "auto" } },
+      ], responses: { 200: { description: "Selected text within the o200k_base token budget", content: { "text/plain": { schema: { type: "string" } } } }, 400: errorResponse, 404: errorResponse, 422: errorResponse } } },
       "/content": {
         get: {
           operationId: "listContent",

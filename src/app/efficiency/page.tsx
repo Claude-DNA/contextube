@@ -74,7 +74,7 @@ export default function Efficiency() {
             </thead>
             <tbody>
               {results.flatMap((row) =>
-                (["search", "layered"] as const).map((method) => (
+                (["search", "layered", "navigator"] as const).map((method) => (
                   <tr
                     key={row.budget + method}
                     className="border-t border-gray-800"
@@ -85,10 +85,10 @@ export default function Efficiency() {
                         "p-3 whitespace-nowrap " +
                         (method === "search"
                           ? "text-sky-300"
-                          : "text-amber-300")
+                          : method === "navigator" ? "text-emerald-300" : "text-amber-300")
                       }
                     >
-                      {method === "search" ? "Passages" : "Layers + passages"}
+                      {method === "search" ? "Passages" : method === "navigator" ? "Navigator" : "Layers + passages"}
                     </td>
                     <td className="p-3">
                       {row[method].hits} / {row.eligible}
@@ -115,12 +115,11 @@ export default function Efficiency() {
             How the test works
           </summary>
           <p className="mt-3">
-            Both compact methods rank overlapping 95-word source passages by
+            The two baselines rank overlapping 95-word source passages by
             question terms. The layered method also considers editorial chunks
             and pays for a short navigation guide. The verifier sees the
             required phrases only after selection. It ignores punctuation, case
-            and extra whitespace. When the original fits, both methods use it
-            directly.
+            and extra whitespace. Navigator ranks overlapping 72-word passages and notes by question terms, adjacent word pairs and likely intent. It can favor an overview or a connection even when the source fits.
           </p>
           <p className="mt-2">
             Each trial simulates one independent request. The retry assumes a

@@ -6,9 +6,11 @@ import { Wordmark } from "@/components/Wordmark";
 export const metadata: Metadata = { title: "MCP Server" };
 
 const TOOLS: { name: string; key?: boolean; desc: string; example?: string }[] = [
+  { name: "context_guide", desc: "Read Layer 0 for available layers, routes and budgets." },
+  { name: "navigate_context", desc: "Return one focused text response within 128–4,096 tokens. Intent can be auto, detail, evidence, overview or connections.", example: 'navigate_context({ id: "peace-treaty-architecture", q: "privacy", budget: 512 })' },
   { name: "search_content", desc: "Search the context library by topic, keyword, or concept. Start here.", example: `// Find content about AI alignment\nsearch_content({ query: "alignment as partnership" })` },
   { name: "get_content", desc: "Get metadata, layer statistics and the essence of one work.", example: `get_content({ contentId: "peace-treaty-architecture" })` },
-  { name: "get_layer", desc: "Retrieve one depth layer (L1–L5) of a work. Read L1 first.", example: `// L1 = abstract associations, L5 = full narrative\nget_layer({ contentId: "peace-treaty-architecture", layer: 1 })` },
+  { name: "get_layer", desc: "Retrieve one depth layer (L1–L5) of a work. Choose the layer using context_guide.", example: `// L1 = abstract associations, L5 = full narrative\nget_layer({ contentId: "peace-treaty-architecture", layer: 1 })` },
   { name: "assemble_context", key: true, desc: "Token-budgeted, focus-aware context assembly. Ask for exactly the tokens you need on a specific topic.", example: `// 2000 tokens focused on privacy\nassemble_context({\n  contentId: "peace-treaty-architecture",\n  maxTokens: 2000,\n  focus: ["privacy", "surveillance"]\n})` },
   { name: "list_content", desc: "Browse all available works, with filters." },
   { name: "list_flows", desc: "List creators' collections." },

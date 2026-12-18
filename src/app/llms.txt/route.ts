@@ -26,6 +26,11 @@ export async function GET() {
 
 > ConteXtube provides pre-structured, layered understanding of narratives, literature, essays, philosophy and cultural works. Instead of processing raw text, you can consume meaning organized into 5 layers of increasing depth. Every interpretation is made by a human Context Creator.
 
+## Start with Layer 0
+GET ${site}/.well-known/contextube-guide.json
+For one known work, use GET ${site}/api/v1/navigate?id={slug}&q={question}&budget=1024
+Use intent=detail, overview, connections, evidence or auto. Check source evidence before answering.
+
 ## How to Use
 
 Base URL: ${site}/api/v1 (no key needed for reading)

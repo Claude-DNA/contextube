@@ -1,4 +1,4 @@
-# Retrieval efficiency, version 1
+# Retrieval efficiency, version 2
 
 Run from the repository root after npm ci with Node 24.
 
@@ -9,7 +9,9 @@ npx tsx --test tests/efficiency.test.ts
 
 The runner uses the existing seven works from seed/sources, their editorial layers from seed and the 213 questions from bench/questions2.json. It writes the calculator table in src/app/efficiency/summary.json and a per-question audit trail in public/efficiency-results.json. IDs are one-based positions within each work. The evidence field is used only to score the final selections. No answer choice, model answer or reference phrase participates in ranking.
 
-For each question, compare the full original with two independent, single-request simulations at budgets of 512, 1024 and 2048 context tokens. One ranks 95-word passages with a stride of 75. The other adds editorial chunks and a short layer guide. Both score unique matched question terms with inverse source-passage frequency and a length penalty. Both greedily fit complete blocks, avoiding unnecessary processing of short originals. P labels are one-based source windows. L labels indicate layer and one-based chunk position. The online calculator applies the same procedure to a single scan excerpt and its current draft layers. Store mode uses the existing static Entry profile. Separate commerce metadata, images and the WooCommerce live profile are outside this benchmark.
+For each question, compare the full original with three independent, single-request simulations at budgets of 512, 1024 and 2048 context tokens. One ranks 95-word passages with a stride of 75. The second adds editorial chunks and a short layer guide. Both score unique matched question terms with inverse source-passage frequency and a length penalty. Both greedily fit complete blocks, avoiding unnecessary processing of short originals. P labels are one-based source windows. L labels indicate layer and one-based chunk position. The online calculator applies the same procedure to a single scan excerpt and its current draft layers. Store mode uses the existing static Entry profile. Separate commerce metadata, images and the WooCommerce live profile are outside this benchmark.
+
+Navigator uses 72-word windows on a 48-word stride. Its P labels give the one-based start word. It scores normalized terms by inverse block frequency, adjacent pairs, inferred intent and block length. Layer 0 defines priorities. A short original is returned directly for detail requests. The separate discovery document is outside the per-request calculation. All three methods are evaluated on the same questions. This development set does not establish generalization to new sites.
 
 Count the trimmed question and payload separately with gpt-tokenizer o200k_base, including labels and navigation. The budget covers the payload only. If an item has no matching passage it is not reported as a successful saving. For evidence comparisons, normalize Unicode, punctuation, whitespace and case and require the reference text to appear as a contiguous substring of a single field. Six references could not be found in their own originals and are excluded from aggregate counts for all methods.
 
