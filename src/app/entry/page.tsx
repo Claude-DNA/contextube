@@ -57,12 +57,15 @@ export default function EntryPage() {
         {[
           ["Easy Entry", "Enter a URL, select content, generate and download a deployment package.", "Preview available"],
           ["VibeCode", "Download a scoped prompt for your AI coding agent.", "Preview available"],
-          ["Plugin", "Connect your CMS and manage context as you publish.", "Planned"]
+          ["WooCommerce", "Share selected products, separate stock from orders and collect optional agent ratings.", "Plugin preview"]
         ].map(([title, description, status]) => (
           <section key={title} className="rounded-xl border border-gray-800 p-5">
             <p className="text-xs text-amber-300 mb-2">{status}</p>
             <h2 className="text-xl font-bold mb-2">{title}</h2>
             <p className="text-sm text-gray-400">{description}</p>
+            {title === "WooCommerce" && (
+              <a className="mt-3 inline-block text-sm text-amber-300 underline underline-offset-4" href="/contextube-commerce.zip" download>Download WooCommerce plugin (.zip)</a>
+            )}
           </section>
         ))}
       </div>
