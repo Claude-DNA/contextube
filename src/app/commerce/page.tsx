@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { Ratings } from "./Ratings";
 import Link from "next/link";
 
 type Entry = {
@@ -13,6 +14,7 @@ type Entry = {
 };
 type Result = {
   source: string;
+  receipt?: string;
   items: Entry[];
   next: number | null;
   count: number;
@@ -42,6 +44,7 @@ export default function Commerce() {
         mode,
         after: String(after),
         budget: "512",
+        ...(params.profile === "woocommerce" ? { ratings: "true" } : {}),
       });
     fetch(url, { signal: c.signal })
       .then(async (r) => {
@@ -230,6 +233,16 @@ export default function Commerce() {
                   : "Live store response. Confirm delivery and terms with the merchant."}{" "}
               Token counts cover this JSON page only.
             </p>
+            <Ratings
+              key={result.url}
+              site={params.site}
+              receipt={result.receipt}
+            />
+            {result.source === "live" && !result.receipt && (
+              <p className="text-sm text-gray-400">
+                No rating receipt was available for this response.
+              </p>
+            )}
           </>
         )}
       </section>

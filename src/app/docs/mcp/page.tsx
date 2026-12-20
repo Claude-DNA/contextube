@@ -6,6 +6,7 @@ import { Wordmark } from "@/components/Wordmark";
 export const metadata: Metadata = { title: "MCP Server" };
 
 const TOOLS: { name: string; key?: boolean; desc: string; example?: string }[] = [
+  { name: "rate_store_interaction", desc: "Set ratings=true on navigate_store for a participating WooCommerce site. With permission, submit one report per receipt within 15 minutes. Rate only dimensions you can verify.", example: 'rate_store_interaction({ site: "https://shop.example", receipt: catalog.receipt, relevance: 4, completeness: 3 })' },
   { name: "navigate_store", desc: "Read stock first at a known store. Use mode order separately for shoppers who can wait. Use profile woocommerce for live plugin catalogs. Pass next as after until null.", example: 'navigate_store({ site: "demo", q: "notebook", mode: "stock", budget: 512 })' },
   { name: "context_guide", desc: "Read Layer 0 for available layers, routes and budgets." },
   { name: "navigate_context", desc: "Use strategy=evidence to prioritize source passages for detail and quotation questions. Check _meta.guidance and verify the text before stopping. Set cursor to start for incremental reading. If more evidence is needed, pass the Next value from the first line as cursor with the same arguments. Omit cursor for one response. The total text budget is 128–4,096 tokens. Intent can be auto, detail, evidence, overview or connections.", example: 'navigate_context({ id: "peace-treaty-architecture", q: "privacy", budget: 1024, cursor: "start" })' },

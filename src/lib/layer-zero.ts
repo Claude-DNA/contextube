@@ -107,6 +107,7 @@ export function layerZero(profile: Profile) {
             "Optional cursor=start targets 256 tokens initially. Stop when evidence suffices. Only if the first line begins with Next: repeat the same request with that cursor for additional context. Budget covers all response texts combined. Restart on HTTP 409.",
           evidence:
             "Set strategy=evidence for adaptive source retrieval. Keep strategy on follow-ups. X-Context-Guidance or MCP _meta.guidance suggests review, expand or exhausted. Check the source before answering. Keyword overlap does not establish correctness.",
+          ratings:"For participating WooCommerce catalogs request ratings=true. With permission, send the same site, receipt and verified scores (relevance, completeness, accuracy, integers 1–5) to rate_store_interaction or POST /api/v1/commerce/feedback within 15 minutes. Omit unknown scores.",
           commerce:
             "For a known store use /api/v1/commerce?site={origin}&profile=store&mode=stock or navigate_store. Use profile=woocommerce for the live plugin. Request mode=order separately only when waiting is acceptable. Verify the offer before recommending.",
           intents: intentions,

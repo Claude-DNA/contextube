@@ -4,6 +4,11 @@ export const GET = handle(async (req) => {
   const params = req.nextUrl.searchParams;
   const parsed = storeInput.safeParse({
     ...Object.fromEntries(params),
+    ...(params.get("ratings") === "true"
+      ? { ratings: true }
+      : params.get("ratings") === "false"
+        ? { ratings: false }
+        : {}),
     ...(params.has("after") ? { after: Number(params.get("after")) } : {}),
     ...(params.has("budget") ? { budget: Number(params.get("budget")) } : {}),
   });
