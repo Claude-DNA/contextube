@@ -74,10 +74,11 @@ export default function Commerce() {
   }
   return (
     <div className="mx-auto max-w-4xl px-5 pb-20 pt-28">
-      <div className="mb-5 flex items-center justify-between gap-3 text-sm">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 text-sm">
         <Link href="/entry" className="text-gray-400">
           ← Easy Entry
         </Link>
+        <Link href="/commerce/analytics" className="text-emerald-300">Merchant Analytics ↗</Link>
         <Link href="/for-agents" className="text-emerald-300">
           Agent guide ↗
         </Link>

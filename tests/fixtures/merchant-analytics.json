@@ -1,0 +1,20 @@
+{
+  "format": "contextube-analytics\/1",
+  "from": "2026-11-21",
+  "through": "2026-12-20",
+  "truncated": false,
+  "fields": [
+    { "id": "11", "field": "returns", "reads": 2, "missing": 2 },
+    { "id": "11", "field": "warranty", "reads": 2, "missing": 2 },
+    { "id": "11", "field": "avoid_if", "reads": 1, "missing": 1 },
+    { "id": "11", "field": "solves", "reads": 1, "missing": 1 },
+    { "id": "11", "field": "suits", "reads": 1, "missing": 1 },
+    { "id": "11", "field": "delivery", "reads": 2, "missing": 0 }
+  ],
+  "ratings": {
+    "reports": 1,
+    "relevance": { "sum": 5, "count": 1 },
+    "completeness": { "sum": 0, "count": 0 },
+    "accuracy": { "sum": 0, "count": 0 }
+  }
+}
