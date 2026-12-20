@@ -1,6 +1,6 @@
 import { productFrom, type PageSignals } from "./commerce";
 import { resolve4 } from "node:dns/promises";
-import { get } from "node:https";
+import { request } from "node:https";
 import ipaddr from "ipaddr.js";
 import robotsParser from "robots-parser";
 import { parse, type DefaultTreeAdapterMap } from "parse5";
@@ -82,7 +82,7 @@ type Reply = {
   location?: string;
   blocked?: boolean;
 };
-type Read = (url: URL, robots: boolean) => Promise<Reply>;
+type Read = (url: URL, robots: boolean, feedback?:string) => Promise<Reply>;
 export async function pinnedReader(
   host: string,
   signal: AbortSignal,
@@ -99,15 +99,22 @@ export async function pinnedReader(
   if (!addresses.length || !addresses.every(publicAddress))
     throw Error("Unavailable host");
   // Connect directly to the checked address, retaining the original TLS identity and Host.
-  return (url, robots) =>
+  return (url, robots, feedback) =>
     new Promise((resolve, reject) => {
-      const req = get(
+      const post=feedback!==undefined;
+      if (post && (robots || format!=="json" || url.origin!=="https://"+host || url.pathname!=="/wp-json/contextube/v1/feedback" || url.search || Buffer.byteLength(feedback)>1024)) {
+        reject(Error("Invalid feedback request"));
+        return;
+      }
+      const req = request(
         {
+          method: post ? "POST" : "GET",
           hostname: addresses[0],
           servername: host,
           agent: false,
           path: url.pathname + (format === "json" ? url.search : ""),
           headers: {
+            ...(post ? {"Content-Type":"application/json","Content-Length":Buffer.byteLength(feedback)} : {}),
             Host: host,
             "User-Agent": agent + "/1.0",
             Accept: robots ? "text/plain" : format === "json" ? "application/json" : "text/html",
@@ -137,7 +144,7 @@ export async function pinnedReader(
           res.on("error", reject);
           res.on("data", (chunk: Buffer) => {
             bytes += chunk.length;
-            if (bytes > (robots ? 512000 : 1000000)) {
+            if (bytes > (post ? 4096 : robots ? 512000 : 1000000)) {
               res.destroy(Error("Too large"));
               return;
             }
@@ -155,6 +162,7 @@ export async function pinnedReader(
         },
       );
       req.on("error", reject);
+      req.end(feedback);
     });
 }
 

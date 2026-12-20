@@ -36,6 +36,7 @@ Use intent=detail, overview, connections, evidence or auto. Check source evidenc
 ## Commerce Navigator
 GET ${site}/api/v1/commerce?site=demo&q=notebook&mode=stock
 Replace demo with a public HTTPS store origin. Use profile=woocommerce for the live plugin. Request mode=order separately only when waiting is acceptable. Verify dated offers.
+Optional WooCommerce feedback: request ratings=true. With permission submit the same site, receipt and verified integer scores (relevance, completeness, accuracy, 1–5) via POST /api/v1/commerce/feedback within 15 minutes.
 
 ## How to Use
 

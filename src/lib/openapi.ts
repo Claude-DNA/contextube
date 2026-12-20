@@ -31,8 +31,17 @@ export function openapi(site: string) {
     },
     servers: [{ url: `${site}/api/v1`, description: "Production" }],
     paths: {
+      "/commerce/feedback": {post:{
+        operationId:"rateStoreInteraction",summary:"Send one optional report to the issuing WooCommerce store within 15 minutes",
+        requestBody:{required:true,content:{"application/json":{schema:{type:"object",additionalProperties:false,required:["site","receipt"],anyOf:[{required:["relevance"]},{required:["completeness"]},{required:["accuracy"]}],properties:{
+          site:{type:"string",format:"uri"},receipt:{type:"string"},
+          relevance:{type:"integer",minimum:1,maximum:5},completeness:{type:"integer",minimum:1,maximum:5},accuracy:{type:"integer",minimum:1,maximum:5}
+        }}}}},
+        responses:{200:{description:"Merchant accepted the report"},400:errorResponse,403:errorResponse,409:errorResponse,413:errorResponse,415:errorResponse,429:errorResponse,502:errorResponse}
+      }},
       "/commerce": { get: { operationId: "navigateStore", summary: "Browse one store inventory class at a time", parameters: [
         { name: "site", in: "query", required: true, description: "Public HTTPS origin or demo", schema: {type:"string"} },
+        {name:"ratings",in:"query",description:"Request an optional feedback receipt within the page budget.",schema:{type:"boolean",default:false}},
         { name: "profile", in: "query", schema: {type:"string",enum:["store","woocommerce"],default:"store"} },
         { name: "mode", in: "query", schema: {type:"string",enum:["stock","order"],default:"stock"} },
         { name: "q", in: "query", schema: {type:"string",maxLength:120} },

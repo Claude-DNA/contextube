@@ -1,3 +1,4 @@
+import { bindReceipt, storeOrigin } from "./store-feedback";
 import { z } from "zod";
 import robotsParser from "robots-parser";
 import { pinnedReader } from "./entry-scan";
@@ -7,16 +8,8 @@ import { tokens } from "./navigator";
 
 export const storeInput = z
   .object({
-    site: z
-      .string()
-      .trim()
-      .max(300)
-      .refine(
-        (s) =>
-          s === "demo" ||
-          /^https:\/\/(?:[a-z0-9][a-z0-9-]{0,62}\.)+[a-z]{2,63}\/?$/i.test(s),
-        "Use a public HTTPS origin or demo",
-      ),
+    site: z.union([storeOrigin, z.literal("demo")]),
+    ratings: z.boolean().optional(),
     profile: z.enum(["store", "woocommerce"]).default("store"),
     mode: z.enum(["stock", "order"]).default("stock"),
     q: z
@@ -55,6 +48,7 @@ const snapshot = z.object({
 });
 const integer = z.number().int().positive().safe();
 const live = z.object({
+  receipt: z.unknown().optional(),
   checked_at: stamp,
   next: integer.nullable(),
   items: z
@@ -114,10 +108,12 @@ export function selectCatalog(input: Input, data: unknown) {
   const layer = isLive
     ? "/wp-json/contextube/v1/layers?ids={id}&layers={n}"
     : "/context/layers/{id}/{n}.json";
+  let receipt: string | undefined;
   const encode = (next: number | null) =>
     JSON.stringify({
       source: site === "demo" ? "demo" : isLive ? "live" : "snapshot",
       mode,
+      ...(receipt ? { receipt } : {}),
       items,
       next,
       ...(site === "demo"
@@ -131,6 +127,7 @@ export function selectCatalog(input: Input, data: unknown) {
   const candidates: { item: unknown; before: number; after: number }[] = [];
   if (isLive) {
     const page = live.parse(data);
+    if (input.ratings) receipt = bindReceipt(site, page.receipt);
     let prior = after;
     for (const { stock, ...product } of page.items) {
       if (product.id <= prior) throw Error("Invalid product order");
@@ -165,6 +162,8 @@ export function selectCatalog(input: Input, data: unknown) {
     const proposed = i + 1 < candidates.length ? c.after : next;
     if (tokens(encode(proposed)) > budget) {
       items.pop();
+      if (!items.length && receipt)
+        return selectCatalog({ ...input, ratings: false }, data);
       if (!items.length)
         throw new RangeError(
           "A product exceeds this budget. Increase the budget.",
