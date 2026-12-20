@@ -84,7 +84,7 @@ export default function EntryPage() {
         <button type="button" onClick={download} className="rounded-full bg-amber-400 px-5 py-2 font-semibold text-black hover:bg-amber-300">Download VibeCode prompt</button>
         <p className="text-sm text-gray-400">The VibeCode prompt is generated locally. To scan your site, use Easy Entry below.</p>
       </section>
-      <p className="text-sm text-gray-300">Store ZIP exports include separate stock and order catalogs. <a className="text-emerald-300 underline" href="/commerce">Try Commerce Navigator</a></p>
+      <p className="text-sm text-gray-300">Store ZIP exports include separate stock and order catalogs. <a className="text-emerald-300 underline" href="/commerce">Try Commerce Navigator</a> or <a className="text-emerald-300 underline" href="/commerce/analytics">audit your validation JSON</a>.</p>
       <EasyEntry key={JSON.stringify(scanScope)} scope={scanScope} />
       <PackageValidator />
     </Page>
