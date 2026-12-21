@@ -7,3 +7,9 @@ The add-on counts fields in successful product layer responses. A request for la
 The store holds daily aggregate counts by product ID and field. Daily WordPress cron removes older rows outside the most recent 30 UTC dates. Deactivation stops cleanup and preserves the table. Exports include up to 5,000 product-field pairs ranked by missing count and store-wide rating sums and counts for the same window. Keep exports private. No external network calls are made by this add-on.
 
 Open the downloaded JSON at https://contextube.ai/commerce/analytics for a local review. Check whether a field applies and verify its value before editing a product.
+
+## Review approved edits in version 0.2.0
+
+Download a fresh analytics report after updating. A random store identifier keeps unrelated product lists separate. The identifier does not authenticate an import. Only use files you trust. In Merchant Analytics, paste verified product facts, review the selected sentences and explicitly approve edits. Download the approved edits JSON. In each matching classic product editor, open Contextube · Review approved edits and choose the file. Click Apply to draft for each desired empty Contextube field. Check the result before updating the product. Nothing is saved by the importer itself.
+
+Review core WooCommerce attributes, descriptions and SKUs manually. For variation-specific changes, verify scope independently. The importer never applies variation IDs to a parent. A store cloned from a backup may share the same identifier. Verify the product ID and content before applying.
