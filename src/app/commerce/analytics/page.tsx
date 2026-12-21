@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { Optimizer } from "./Optimizer";
 import Link from "next/link";
 import {
   advice,
@@ -171,6 +172,7 @@ function Dashboard({ data }: { data: Analysis }) {
           ))}
         </div>
       </section>
+      <Optimizer data={data} />
       <section className="space-y-3">
         <h2 className="text-2xl font-semibold">Agent ratings</h2>
         {ratings?.reports ? (
@@ -214,9 +216,11 @@ function Dashboard({ data }: { data: Analysis }) {
 }
 export default function Analytics() {
   const [data, setData] = useState<Analysis | null>(sampleReport);
+  const [session, newSession] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   async function load(file: File) {
+    newSession((v) => v + 1);
     setBusy(true);
     setMessage("");
     setData(null);
@@ -264,10 +268,16 @@ export default function Analytics() {
               }}
             />
           </label>
+          {data?.checks.some((c) => c.missing > 0) && (
+            <a className="text-emerald-200 underline" href="#optimizer">
+              Review suggestions ↓
+            </a>
+          )}
           {data !== sampleReport && !busy && (
             <button
               className="cursor-pointer text-emerald-200"
               onClick={() => {
+                newSession((v) => v + 1);
                 setData(sampleReport);
                 setMessage("");
               }}
@@ -277,8 +287,9 @@ export default function Analytics() {
           )}
         </div>
         <p className="text-sm text-zinc-400">
-          Files stay in this browser tab. Open a WooCommerce analytics export or
-          the validation JSON from Easy Entry.
+          Files stay in this tab. Studio sees selected source text only if you
+          open the AI rewrite tool. Open a WooCommerce analytics export or the
+          validation JSON from Easy Entry.
         </p>
         {message && (
           <p role="alert" className="text-amber-200">
@@ -325,7 +336,7 @@ export default function Analytics() {
           </p>
         </div>
       </details>
-      {data && <Dashboard data={data} />}
+      {data && <Dashboard key={session} data={data} />}
     </div>
   );
 }

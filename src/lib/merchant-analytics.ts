@@ -96,6 +96,7 @@ const row = z
 const report = z
   .object({
     format: z.literal("contextube-analytics/1"),
+    storeId: z.string().uuid().optional(),
     from: z.iso.date(),
     through: z.iso.date(),
     truncated: z.boolean(),
@@ -117,6 +118,8 @@ export type Check = {
   missing: number;
 };
 export type Analysis = {
+  storeId?: string;
+  catalog?: import("./context-package").ContextPackage;
   name: string;
   window: string;
   live: boolean;
@@ -132,6 +135,7 @@ export function analyze(data: unknown, now = Date.now()): Analysis {
       name: "WooCommerce report",
       window: r.from + " – " + r.through + " UTC",
       live: true,
+      storeId: r.storeId,
       truncated: r.truncated,
       ratings: r.ratings,
       checks: r.fields.map((f) => ({ ...f, name: "Product #" + f.id })),
@@ -169,6 +173,7 @@ export function analyze(data: unknown, now = Date.now()): Analysis {
       "No products in this export. Select products in Easy Entry and enable store mode.",
     );
   return {
+    catalog: pkg.data,
     name: pkg.data.manifest.title,
     window: "Exported " + pkg.data.manifest.updated_at.slice(0, 10),
     live: false,

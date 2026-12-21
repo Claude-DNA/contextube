@@ -3,6 +3,9 @@ import { zipSync } from "fflate";
 export const dynamic = "force-static";
 export function GET() {
   const files = {
+    "contextube-analytics/optimizer.js": readFileSync(
+      "plugins/contextube-analytics/optimizer.js",
+    ),
     "contextube-analytics/contextube-analytics.php": readFileSync(
       "plugins/contextube-analytics/contextube-analytics.php",
     ),

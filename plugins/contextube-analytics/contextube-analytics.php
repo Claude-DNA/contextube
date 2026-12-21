@@ -5,7 +5,7 @@
  * Requires PHP: 8.1
  * Requires at least: 6.5
  * Requires Plugins: woocommerce
- * Version: 0.1.0
+ * Version: 0.2.0
  * License: GPL-2.0-or-later
  */
 namespace Contextube\Analytics;
@@ -97,7 +97,7 @@ function report(){
             }
         }
     }
-    return ['format'=>'contextube-analytics/1','from'=>$start,'through'=>gmdate('Y-m-d'),'truncated'=>count($rows)>5000,'fields'=>$fields,'ratings'=>$ratings];
+    return ['format'=>'contextube-analytics/1','storeId'=>store_id(),'from'=>$start,'through'=>gmdate('Y-m-d'),'truncated'=>count($rows)>5000,'fields'=>$fields,'ratings'=>$ratings];
 }
 add_action('admin_post_ctx_analytics_export',function(){
     if(!current_user_can('manage_woocommerce'))wp_die('Access denied.');
@@ -139,4 +139,22 @@ function dashboard(){
     }
     if(!$shown)echo '<tr><td colspan="3">No blank fields recorded in this window.</td></tr>';
     echo '</tbody></table><p>See WooCommerce → Contextube for optional interaction ratings. Ratings are store-wide.</p></div>';
+}
+
+// A local identifier matches edits to this store. It is not an access credential.
+function store_id(){
+    $key='ctx_analytics_store_id';
+    if(!get_option($key))add_option($key,wp_generate_uuid4(),'','no');
+    return get_option($key);
+}
+add_action('add_meta_boxes_product',function($post){
+    if(!current_user_can('manage_woocommerce')||!current_user_can('edit_post',$post->ID))return;
+    add_meta_box('ctx-optimizer','Contextube · Review approved edits',__NAMESPACE__.'\\review_box','product','normal','default');
+});
+function review_box($post){
+    if(!current_user_can('manage_woocommerce')||!current_user_can('edit_post',$post->ID))return;
+    wp_enqueue_script('ctx-optimizer',plugins_url('optimizer.js',__FILE__),[], '0.2.0',true);
+    echo '<section id="ctx-review-edits" data-store="'.esc_attr(store_id()).'" data-product="'.(int)$post->ID.'">';
+    echo '<label>Approved edits JSON <input type="file" accept=".json,application/json"></label>';
+    echo '<p aria-live="polite">The file is read locally. Check variation-specific changes manually. Parent fields apply to all variations.</p><div></div></section>';
 }
