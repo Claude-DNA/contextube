@@ -28,6 +28,8 @@ All surfaces read through `src/lib/content.ts` and `src/lib/assemble.ts`, so an 
 
 ## Run locally
 
+Use Node.js 20.19.0 or newer (required by the patched HTML parser dependency).
+
 ```bash
 npm install
 cp .env.example .env.local        # set DATABASE_URL and PUBLISH_KEYS

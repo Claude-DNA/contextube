@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { handle, json, error, authorizeWriter, intParam, siteUrl } from "@/lib/http";
 import { listClouds, publishCloud } from "@/lib/clouds";
 import { SlugTakenError } from "@/lib/content";
+import { FlowTakenError } from "@/lib/flows-publish";
 import { cloudSchema, formatZodError } from "@/lib/validate";
 
 export const maxDuration = 60;
@@ -30,6 +31,7 @@ export const POST = handle(async (req) => {
   try {
     r = await publishCloud(parsed.data, writer);
   } catch (e) {
+    if (e instanceof FlowTakenError) return error(409, "flow_taken", e.message);
     if (e instanceof SlugTakenError) return error(409, "slug_taken", `${e.message} Choose another title or send a different slug.`);
     throw e;
   }
@@ -38,8 +40,9 @@ export const POST = handle(async (req) => {
   revalidatePath(`/cloud/${r.slug}`);
   revalidatePath("/llms.txt");
   revalidatePath("/sitemap.xml");
+  if (r.flow_slug) revalidatePath(`/flow/${r.flow_slug}`);
   return json(
-    { cloud: { id: r.id, slug: r.slug, url: `${siteUrl()}/cloud/${r.slug}` }, created: r.created, element_count: r.element_count },
+    { cloud: { id: r.id, slug: r.slug, flow_slug: r.flow_slug, url: `${siteUrl()}/cloud/${r.slug}` }, created: r.created, element_count: r.element_count },
     { status: r.created ? 201 : 200, cache: false },
   );
 }, { limit: false });

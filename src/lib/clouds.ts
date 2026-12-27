@@ -1,7 +1,9 @@
 import { query, withTransaction } from "./db";
 import { slugify } from "./slug";
 import { toImage, type Img } from "./images";
-import { isEditor, SlugTakenError } from "./content";
+import { SlugTakenError } from "./content";
+import { canModifyPublication, lockPublication } from "./publish-access";
+import { resolvePublicationFlow } from "./flows-publish";
 import { CLOUD_KINDS, type CloudInput, type CloudKind } from "./validate";
 import { siteUrl } from "./http";
 
@@ -156,26 +158,18 @@ export async function publishCloud(input: CloudInput, writer: string) {
   });
 
   return withTransaction(async (db) => {
-    const existing = await db.query<{ published_by: string | null; owner: string | null }>(
-      `SELECT published_by, owner FROM clouds WHERE slug = $1 FOR UPDATE`,
+    await lockPublication(db, "cloud", slug);
+    const existing = await db.query<{ published_by: string | null; owner: string | null; flow_id: string | null }>(
+      `SELECT published_by, owner, flow_id FROM clouds WHERE slug = $1 FOR UPDATE`,
       [slug],
     );
     const prev = existing.rows[0];
-    if (prev && !isEditor(writer)) {
-      if (prev.published_by && prev.published_by !== writer) throw new SlugTakenError(slug);
-      if (prev.owner && prev.owner !== input.owner) throw new SlugTakenError(slug);
-    }
+    if (prev && !canModifyPublication(prev, writer, input.owner)) throw new SlugTakenError(slug);
 
-    let flowId: string | null = null;
-    if (input.flow) {
-      const flow = await db.query<{ id: string }>(
-        `INSERT INTO flows (slug, name, creator_name) VALUES ($1, $2, $3)
-         ON CONFLICT (slug) DO UPDATE SET creator_name = COALESCE($3, flows.creator_name)
-         RETURNING id`,
-        [input.flow, input.flow_name ?? input.creator_name ?? input.flow, input.creator_name ?? null],
-      );
-      flowId = flow.rows[0].id;
-    }
+    const flow = input.flow ? await resolvePublicationFlow(db, {
+      slug: input.flow, name: input.flow_name, creator: input.creator_name,
+    }, writer, input.owner, prev?.flow_id) : null;
+    const flowId = flow?.id ?? null;
 
     const cover = input.cover ? toImage(input.cover, input.title) : null;
     const row = await db.query<{ id: string; created: boolean }>(
@@ -207,18 +201,22 @@ export async function publishCloud(input: CloudInput, writer: string) {
       });
       await db.query(`INSERT INTO cloud_elements (cloud_id, kind, position, title, text, image, metadata) VALUES ${rows.join(",")}`, values);
     }
-    return { id, slug, created, element_count: elements.length };
+    return { id, slug, created, flow_slug: flow?.slug ?? null, element_count: elements.length };
   });
 }
 
 /** Takes a cloud down (kept as a draft). Only its writer, or an editor, may do this. */
 export async function unpublishCloud(slug: string, writer: string, owner?: string): Promise<"ok" | "not_found" | "forbidden"> {
-  const r = await query<{ published_by: string | null; owner: string | null }>(`SELECT published_by, owner FROM clouds WHERE slug = $1`, [slug]);
-  const row = r.rows[0];
-  if (!row) return "not_found";
-  if (!isEditor(writer) && ((row.published_by && row.published_by !== writer) || (row.owner && row.owner !== owner))) return "forbidden";
-  await query(`UPDATE clouds SET status = 'draft', updated_at = now() WHERE slug = $1`, [slug]);
-  return "ok";
+  return withTransaction(async (db) => {
+    await lockPublication(db, "cloud", slug);
+    const r = await db.query<{ published_by: string | null; owner: string | null }>(
+      `SELECT published_by, owner FROM clouds WHERE slug = $1 FOR UPDATE`, [slug]);
+    const row = r.rows[0];
+    if (!row) return "not_found";
+    if (!canModifyPublication(row, writer, owner)) return "forbidden";
+    await db.query(`UPDATE clouds SET status = 'draft', updated_at = now() WHERE slug = $1`, [slug]);
+    return "ok";
+  });
 }
 
 /** An illustrated element for the home page: what it shows and which cloud it belongs to. */

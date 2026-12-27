@@ -66,7 +66,7 @@ export function authorizeWriter(req: NextRequest | Request): string | null {
 
 export function intParam(v: string | null, fallback: number) {
   const n = v === null ? NaN : Number.parseInt(v, 10);
-  return Number.isFinite(n) ? n : fallback;
+  return Number.isSafeInteger(n) ? n : fallback;
 }
 
 export function siteUrl() {

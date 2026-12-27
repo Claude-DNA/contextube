@@ -127,7 +127,7 @@ export function openapi(site: string) {
         post: {
           operationId: "publishCloud",
           summary: "Publish or replace a cloud",
-          description: "Requires a publish key. Body: { title, description?, genre?, creator_name?, flow?, work?, rights?, cover?, owner?, elements: [{ kind: plot|characters|stage|universe|ideas|references (Studio's arc, scenes, world also work), title, text, image?, metadata? }] }. Elements of each kind keep the order sent.",
+          description: "Requires a publish key. Body: { title, description?, genre?, creator_name?, flow?, work?, rights?, cover?, owner?, elements: [{ kind: plot|characters|stage|universe|ideas|references (Studio's arc, scenes, world also work), title, text, image?, metadata? }] }. Elements of each kind keep the order sent. A new author flow is disambiguated on owner collision; the receipt gives flow_slug.",
           security: [{ publishKey: [] }],
           responses: { "201": { description: "Published" }, "200": { description: "Replaced" }, "409": errorResponse, "422": errorResponse },
         },
@@ -141,10 +141,10 @@ export function openapi(site: string) {
         },
         delete: {
           operationId: "unpublishCloud",
-          summary: "Take a cloud down",
+          summary: "Take a cloud down (publisher and owner, or editor)",
           security: [{ publishKey: [] }],
-          parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }],
-          responses: { "200": { description: "Unpublished" }, "403": errorResponse, "404": errorResponse },
+          parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }, {name:"owner",in:"query",schema:{type:"string"},description:"Required for shared publisher keys when an owner was recorded."}],
+          responses: { "200": { description: "Unpublished" }, "401": errorResponse, "403": errorResponse, "404": errorResponse },
         },
       },
       "/clouds/{slug}/text": {
@@ -214,7 +214,7 @@ export function openapi(site: string) {
           security: [{ publishKey: [] }],
           requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/PublishRequest" } } } },
           responses: {
-            "201": { description: "Created: { content: { id, slug, url }, chunk_count, total_tokens }" },
+            "201": { description: "Created: { content: { id, slug, flow_slug, url }, chunk_count, total_tokens }" },
             "200": { description: "Replaced an existing unit" },
             "401": errorResponse,
             "422": errorResponse,
@@ -224,10 +224,10 @@ export function openapi(site: string) {
       "/publish/{slug}": {
         delete: {
           operationId: "unpublishContent",
-          summary: "Unpublish a unit (writers only). Nothing is hard-deleted.",
+          summary: "Unpublish a unit (publisher and owner, or editor). Nothing is hard-deleted.",
           security: [{ publishKey: [] }],
-          parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }],
-          responses: { "200": { description: "Unpublished" }, "404": errorResponse },
+          parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }, {name:"owner",in:"query",schema:{type:"string"},description:"Required for shared publisher keys when an owner was recorded."}],
+          responses: { "200": { description: "Unpublished" }, "401": errorResponse, "403": errorResponse, "404": errorResponse },
         },
       },
     },
@@ -274,7 +274,7 @@ export function openapi(site: string) {
           required: ["title", "chunks"],
           properties: {
             slug: { type: "string", description: "Defaults to a slug of the title" },
-            flow: { type: "string", description: "Flow slug; created if new" },
+            flow: { type: "string", description: "Requested author flow slug; created or disambiguated on owner collision. The receipt gives flow_slug." },
             flow_name: { type: "string" },
             creator_name: { type: "string" },
             flow_cover: imageSchema,
@@ -289,6 +289,7 @@ export function openapi(site: string) {
             source_author: { type: "string" },
             rights: { type: "string", enum: ["own", "public_domain", "copyrighted"], default: "own" },
             purchase_url: { type: "string", description: "Required in practice for copyrighted works" },
+            owner: { type: "string", description: "Stable owner identifier for a trusted shared publisher." },
             chunks: {
               type: "array",
               items: {

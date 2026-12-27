@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { handle, json, error, authorizeWriter, siteUrl } from "@/lib/http";
 import { publishContent, SlugTakenError } from "@/lib/content";
+import { FlowTakenError } from "@/lib/flows-publish";
 import { publishSchema, formatZodError } from "@/lib/validate";
 
 export const maxDuration = 60;
@@ -25,6 +26,7 @@ export const POST = handle(async (req) => {
   try {
     r = await publishContent(parsed.data, writer);
   } catch (e) {
+    if (e instanceof FlowTakenError) return error(409, "flow_taken", e.message);
     if (e instanceof SlugTakenError) {
       return error(409, "slug_taken", `${e.message} Choose another title or send a different slug.`);
     }
@@ -35,10 +37,10 @@ export const POST = handle(async (req) => {
   revalidatePath(`/content/${r.slug}`);
   revalidatePath("/llms.txt");
   revalidatePath("/sitemap.xml");
-  if (parsed.data.flow) revalidatePath(`/flow/${parsed.data.flow}`);
+  if (r.flow_slug) revalidatePath(`/flow/${r.flow_slug}`);
   return json(
     {
-      content: { id: r.id, slug: r.slug, url: `${siteUrl()}/content/${r.slug}` },
+      content: { id: r.id, slug: r.slug, flow_slug: r.flow_slug, url: `${siteUrl()}/content/${r.slug}` },
       created: r.created,
       chunk_count: r.chunk_count,
       total_tokens: r.total_tokens,

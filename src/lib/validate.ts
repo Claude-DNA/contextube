@@ -41,7 +41,7 @@ const chunkSchema = z
   });
 
 export const publishSchema = z.object({
-  flow: z.string().trim().optional(),
+  flow: z.string().trim().regex(/^[a-z0-9-]+$/).max(160).optional(),
   flow_name: z.string().trim().optional(),
   creator_name: z.string().trim().optional(),
   flow_cover: imageInput.optional(),
@@ -62,7 +62,7 @@ export const publishSchema = z.object({
   chunks: z.array(chunkSchema).min(1, "at least one chunk is required").max(2000),
 }).superRefine((u, ctx) => {
   if (u.rights === "copyrighted") {
-    const hasSourceText = u.chunks.some((c) => c.layer === 5 && (c.type ?? c.chunk_type) === "narrative");
+    const hasSourceText = u.chunks.some((c) => c.layer === 5 && (c.type ?? c.chunk_type ?? "narrative") === "narrative");
     if (hasSourceText) {
       ctx.addIssue({ code: "custom", path: ["chunks"], message: "copyrighted works may not carry L5 narrative text; use meta notes and purchase_url" });
     }
@@ -92,7 +92,8 @@ const KIND_ALIASES: Record<string, CloudKind> = {
 
 const elementSchema = z.object({
   kind: z.string().trim().transform((k, ctx) => {
-    const kind = KIND_ALIASES[k.toLowerCase()];
+    const key = k.toLowerCase();
+    const kind = Object.hasOwn(KIND_ALIASES, key) ? KIND_ALIASES[key] : undefined;
     if (!kind) ctx.addIssue({ code: "custom", message: `kind must be one of ${CLOUD_KINDS.join(", ")} (Studio names arc, scenes, world also work)` });
     return kind ?? "plot";
   }),
@@ -110,7 +111,7 @@ export const cloudSchema = z.object({
   genre: z.string().trim().max(60).optional(),
   creator_name: z.string().trim().max(120).optional(),
   /** The creator's flow (their author page), e.g. "andrei-navrotskii"; created if new. */
-  flow: z.string().trim().regex(/^[a-z0-9-]+$/).optional(),
+  flow: z.string().trim().regex(/^[a-z0-9-]+$/).max(160).optional(),
   flow_name: z.string().trim().max(120).optional(),
   /** Slug of the work's five-layer page on ConteXtube, when there is one. */
   work: z.string().trim().regex(/^[a-z0-9-]+$/).optional(),

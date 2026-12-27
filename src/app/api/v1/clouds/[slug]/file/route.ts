@@ -3,7 +3,7 @@ import { getCloud } from "@/lib/clouds";
 import { CLOUD_KINDS } from "@/lib/validate";
 import type { Img } from "@/lib/images";
 
-const img = (i: Img | null) => (i ? { image: { url: i.url, ...(i.alt ? { alt: i.alt } : {}), ...(i.credit ? { credit: i.credit } : {}) } } : {});
+const img = (i: Img | null) => (i ? { image: { url: i.url, ...(i.alt ? { alt: i.alt } : {}), ...(i.credit ? { credit: i.credit } : {}), ...(i.source ? { source: i.source } : {}) } } : {});
 
 /**
  * GET /api/v1/clouds/{slug}/file — the whole cloud as one context-cloud file (.cloud.json):

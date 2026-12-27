@@ -16,7 +16,7 @@ const ENDPOINTS: [string, string, string][] = [
   ["GET", "/flows", "Creators' collections with work counts."],
   ["GET", "/categories", "Domains and tags with counts."],
   ["POST", "/publish", "Writers only. Publish or replace a work. Needs a publish key."],
-  ["DELETE", "/publish/{slug}", "Writers only. Unpublish a work; nothing is deleted."],
+  ["DELETE", "/publish/{slug}", "The publisher and owner (or an editor) can unpublish a work; nothing is deleted."],
 ];
 
 export default function DocsPage() {
@@ -59,8 +59,8 @@ curl "${site}/api/v1/content/peace-treaty-architecture/layer/1"`}</Pre>
 
       <Section title="Publish a work">
         <p>
-          Writers send the whole unit as JSON with <Code>Authorization: Bearer &lt;publish key&gt;</Code>. Sending the same slug again replaces every chunk.
-          The server counts tokens. Validation rejects the whole unit if a layer is outside 1 to 5, an extract runs past 8 words,
+          Writers send the whole unit as JSON with <Code>Authorization: Bearer &lt;publish key&gt;</Code>. Sending the same slug again replaces every chunk only when the caller is authorized to modify the publication.
+          Author flows are separated if two writers request the same flow slug; the receipt reports the actual flow slug. Existing page URLs stay unchanged. The server counts tokens. Validation rejects the whole unit if a layer is outside 1 to 5, an extract runs past 8 words,
           an L2 chunk has no <Code>source_quote</Code>, or a copyrighted work carries L5 source text. All content is published in English.
           Images are optional: <Code>cover</Code> for the work, <Code>flow_cover</Code> for its flow, and up to five <Code>images</Code> per chunk,
           each a URL or an object with <Code>url</Code>, <Code>alt</Code>, <Code>credit</Code> and <Code>source</Code>.

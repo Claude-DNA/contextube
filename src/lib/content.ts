@@ -3,6 +3,8 @@ import { chunkTokens } from "./tokens";
 import { slugify } from "./slug";
 import type { PublishInput } from "./validate";
 import { toImage, type Img } from "./images";
+import { canModifyPublication, lockPublication } from "./publish-access";
+import { resolvePublicationFlow } from "./flows-publish";
 
 // ---------- Shapes returned by every surface (REST, MCP, pages) ----------
 
@@ -279,7 +281,7 @@ export async function getFeed(limit = 30, offset = 0): Promise<FeedCard[]> {
      ORDER BY (row_number() OVER (PARTITION BY u.id ORDER BY c.layer, c.importance DESC, c.position) = 1) DESC,
               c.importance DESC, u.created_at DESC, c.layer, c.position
      LIMIT $1 OFFSET $2`,
-    [Math.min(limit, 100), offset],
+    [Math.min(Math.max(limit, 1), 100), Math.max(offset, 0)],
   );
   return r.rows.map(({ rank_in_unit: _r, ...c }: FeedCard & { rank_in_unit?: unknown }) => c);
 }
@@ -291,12 +293,6 @@ export class SlugTakenError extends Error {
   constructor(public slug: string) {
     super(`"${slug}" is already published by another writer.`);
   }
-}
-
-/** Writers who may replace any work. Others may only replace their own. */
-export function isEditor(writer: string): boolean {
-  const editors = (process.env.PUBLISH_EDITORS ?? "andrei,navigator,claude").split(",").map((s) => s.trim());
-  return editors.includes(writer);
 }
 
 export async function publishContent(input: PublishInput, writer: string) {
@@ -330,29 +326,18 @@ export async function publishContent(input: PublishInput, writer: string) {
   const totalTokens = prepared.reduce((s, c) => s + c.tokens, 0);
 
   return withTransaction(async (db) => {
-    const owner = await db.query<{ published_by: string | null; owner: string | null }>(
-      `SELECT published_by, owner FROM content_units WHERE slug = $1 FOR UPDATE`,
+    await lockPublication(db, "content", slug);
+    const owner = await db.query<{ published_by: string | null; owner: string | null; flow_id: string | null }>(
+      `SELECT published_by, owner, flow_id FROM content_units WHERE slug = $1 FOR UPDATE`,
       [slug],
     );
     const prev = owner.rows[0];
-    if (prev && !isEditor(writer)) {
-      if (prev.published_by && prev.published_by !== writer) throw new SlugTakenError(slug);
-      if (prev.owner && prev.owner !== input.owner) throw new SlugTakenError(slug);
-    }
+    if (prev && !canModifyPublication(prev, writer, input.owner)) throw new SlugTakenError(slug);
 
-    let flowId: string | null = null;
-    if (input.flow) {
-      const flow = await db.query<{ id: string }>(
-        `INSERT INTO flows (slug, name, creator_name, cover) VALUES ($1, $2, $3, $5::jsonb)
-         ON CONFLICT (slug) DO UPDATE SET
-           name = COALESCE(NULLIF($4, ''), flows.name),
-           creator_name = COALESCE($3, flows.creator_name),
-           cover = COALESCE($5::jsonb, flows.cover)
-         RETURNING id`,
-        [input.flow, input.flow_name ?? input.flow, input.creator_name ?? null, input.flow_name ?? "", jsonImage(input.flow_cover)],
-      );
-      flowId = flow.rows[0].id;
-    }
+    const flow = input.flow ? await resolvePublicationFlow(db, {
+      slug: input.flow, name: input.flow_name, creator: input.creator_name, cover: jsonImage(input.flow_cover),
+    }, writer, input.owner, prev?.flow_id) : null;
+    const flowId = flow?.id ?? null;
 
     const unit = await db.query<{ id: string; slug: string; created: boolean }>(
       `INSERT INTO content_units
@@ -395,7 +380,7 @@ export async function publishContent(input: PublishInput, writer: string) {
       );
     }
 
-    return { id, slug, created, chunk_count: prepared.length, total_tokens: totalTokens };
+    return { id, slug, created, flow_slug: flow?.slug ?? null, chunk_count: prepared.length, total_tokens: totalTokens };
   });
 }
 
@@ -405,9 +390,18 @@ function jsonImage(x: unknown): string | null {
   return img ? JSON.stringify(img) : null;
 }
 
-export async function unpublishContent(slug: string): Promise<boolean> {
-  const r = await query(`UPDATE content_units SET status = 'draft', updated_at = now() WHERE slug = $1`, [slug]);
-  return (r.rowCount ?? 0) > 0;
+/** Takes a work down. Only its publisher and owner (or an editor) can do this. */
+export async function unpublishContent(slug: string, writer: string, owner?: string): Promise<"ok" | "not_found" | "forbidden"> {
+  return withTransaction(async (db) => {
+    await lockPublication(db, "content", slug);
+    const r = await db.query<{ published_by: string | null; owner: string | null }>(
+      `SELECT published_by, owner FROM content_units WHERE slug = $1 FOR UPDATE`, [slug]);
+    const row = r.rows[0];
+    if (!row) return "not_found";
+    if (!canModifyPublication(row, writer, owner)) return "forbidden";
+    await db.query(`UPDATE content_units SET status = 'draft', updated_at = now() WHERE slug = $1`, [slug]);
+    return "ok";
+  });
 }
 
 export type TokenProfile = { slug: string; title: string; overview: number; evidence: number; source: number; total: number };
