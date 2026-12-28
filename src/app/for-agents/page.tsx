@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Page, Section, Pre, Code, Table } from "@/components/Page";
 import { siteUrl } from "@/lib/http";
 import { getTokenProfiles, type TokenProfile } from "@/lib/content";
+import { SWARM_GUIDE_URL, SWARM_MCP_URL, SWARM_WORKSPACE_URL } from "@/lib/studio";
 
 export const revalidate = 3600;
 
@@ -84,6 +85,11 @@ export default async function ForAgents() {
         <Pre>{site + "/api/v1/navigate?id=the-raven&q=midnight%20dreary&budget=1024&strategy=evidence"}</Pre>
         <p>Use <Code>strategy=evidence</Code> to start adaptive reading with passages centered on matching words. Keep the strategy on each subsequent request. Read <Code>X-Context-Guidance</Code> or MCP <Code>_meta.guidance</Code>.</p>
         <p><Code>review</Code> means a passage contains the key terms or you have the full source. Check that it supports your answer. <Code>expand</Code> means more material is available. <Code>exhausted</Code> means no more selections fit. Report missing evidence if needed.</p>
+      </Section>
+      <Section title="Swarm collaboration">
+        <p>An external orchestrator can use ConteXtube as a common public evidence library, while each agent retains its own memory and independently retrieves the layers it needs. To collaborate on a private world, the owner authorizes the orchestrator in <a className="text-blue-400 underline" href={SWARM_WORKSPACE_URL}>Studio’s Swarm workspace</a>.</p>
+        <p>Studio grants project-scoped credentials, immutable snapshots and isolated proposals. The orchestrator assigns tasks and may delegate narrower agent credentials. Merging requires the owner or explicitly granted reviewer.</p>
+        <p>Machine-readable instructions: <a className="text-blue-400 underline" href={SWARM_GUIDE_URL}>Swarm protocol guide</a>. Private Studio MCP: <Code>{SWARM_MCP_URL}</Code>. Never send a private Studio token to ConteXtube or a merchant.</p>
       </Section>
       <Section title="Commerce Navigator">
         <Pre>{site + "/api/v1/commerce?site=demo&q=notebook&mode=stock"}</Pre>

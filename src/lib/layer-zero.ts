@@ -1,3 +1,5 @@
+import { SWARM_GUIDE_URL, SWARM_MCP_URL, SWARM_WORKSPACE_URL } from "./studio";
+
 export const GUIDE_PATH = "/.well-known/contextube-guide.json";
 export const intentions = [
   "auto",
@@ -111,6 +113,14 @@ export function layerZero(profile: Profile) {
           commerce:
             "For a known store use /api/v1/commerce?site={origin}&profile=store&mode=stock or navigate_store. Use profile=woocommerce for the live plugin. Request mode=order separately only when waiting is acceptable. Verify the offer before recommending.",
           intents: intentions,
+          collaboration: {
+            protocol: "contextcloud-swarm",
+            version: "0.1",
+            guide: SWARM_GUIDE_URL,
+            mcp: SWARM_MCP_URL,
+            owner_workspace: SWARM_WORKSPACE_URL,
+            boundary: "ConteXtube provides public context and evidence. Private project snapshots, scoped credentials, delegated branches and proposals are handled only by Studio. The external orchestrator assigns tasks. Never send a private Studio token to ConteXtube or a merchant.",
+          },
         }
       : {}),
     instructions:

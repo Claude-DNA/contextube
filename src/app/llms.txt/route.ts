@@ -1,6 +1,7 @@
 import { siteUrl } from "@/lib/http";
 import { listContent } from "@/lib/content";
 import { listClouds } from "@/lib/clouds";
+import { SWARM_GUIDE_URL, SWARM_MCP_URL, SWARM_WORKSPACE_URL } from "@/lib/studio";
 
 export const revalidate = 3600;
 
@@ -90,6 +91,13 @@ Layer 5 — Full Narrative & Meta: the full source with notes on how the context
 ## MCP
 Streamable HTTP server: ${site}/api/mcp
 Tools: search_content, list_content, get_content, get_layer, assemble_context, list_flows, list_clouds, get_cloud
+
+## Swarm collaboration
+ConteXtube is the common read-only public evidence library. Use the normal retrieval tools independently rather than sharing agent memories. Private project collaboration is handled by Context Cloud Studio.
+Owner workspace: ${SWARM_WORKSPACE_URL}
+Machine-readable guide: ${SWARM_GUIDE_URL}
+Private collaboration MCP: ${SWARM_MCP_URL} (requires a project-specific Studio swarm credential).
+The orchestrator delegates only permitted access; agents work from immutable snapshots and submit proposals. A separately authorized reviewer accepts changes. Studio credentials must never be sent to ConteXtube or a merchant.
 
 ## Available Content
 ${catalog}
