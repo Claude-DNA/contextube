@@ -1,3 +1,4 @@
+import { PRODUCT_TITLE, PRODUCT_SUMMARY } from "@/lib/product";
 import { siteUrl } from "@/lib/http";
 import { listContent } from "@/lib/content";
 import { listClouds } from "@/lib/clouds";
@@ -22,10 +23,18 @@ export async function GET() {
     cloudList = "(list unavailable; use GET /api/v1/clouds)";
   }
 
-  const body = `# ConteXtube — Structured Narratives for AI
+  const body = `# ${PRODUCT_TITLE}
 # ${site}
 
-> ConteXtube provides pre-structured, layered understanding of narratives, literature, essays, philosophy and cultural works. Instead of processing raw text, you can consume meaning organized into 5 layers of increasing depth. Every interpretation is made by a human Context Creator.
+> ${PRODUCT_SUMMARY}
+
+## Product overview
+- [About ConteXtube](${site}/about)
+- [How It Works](${site}/how-it-works)
+- [For Agents](${site}/for-agents)
+- [Website context](${site}/entry)
+- [Commerce pilot](${site}/commerce)
+The catalog below is demonstration content, not the definition of the platform.
 
 ## Start with Layer 0
 GET ${site}/.well-known/contextube-guide.json
@@ -83,7 +92,7 @@ Layer 5 — Full Narrative & Meta: the full source with notes on how the context
 
 ## Tips
 - Start with Layer 1 for a quick relevance check before loading deeper layers
-- Use the cloud or layers 1–4 for what a work means; for a specific fact, confirm it with a layer-5 search (?q=) rather than answering from the cloud alone. In our tests that pairing matched reading the full text at about a tenth of the tokens
+- Use the cloud or layers 1–4 for what a work means; for a specific fact, confirm it with a layer-5 search (?q=) rather than answering from the cloud alone. In one preliminary seven-work test, Cloud plus mandatory passage retrieval scored 87% versus 88% for full text, at about a tenth of the input tokens for four longer works. Search alone scored 85%; this is not a general guarantee
 - Use /search to find content by concept, not just title
 - Each chunk is self-contained — you can use any chunk independently
 - Extracts are compressed semantic formulas (→ leads to, ↔ tension, = equivalence, ∅ absence, ∞ deep bond, ∴ therefore, ⊂ within, . qualifier), useful as index keys

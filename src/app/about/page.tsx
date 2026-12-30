@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Page, Section } from "@/components/Page";
+import { PRODUCT_DEFINITION, PRODUCT_DESCRIPTION, STUDIO_DEFINITION, BUILDING_BLOCKS } from "@/lib/product";
+import { STUDIO_URL } from "@/lib/studio";
 import { Wordmark } from "@/components/Wordmark";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "ConteXtube builds cooperation between human and AI intelligence through the shared act of creation.",
+  description: PRODUCT_DESCRIPTION,
 };
 
 const PROBLEMS = {
@@ -44,12 +46,12 @@ const INTELLIGENCES: [string, string, string][] = [
 /** Odd objectives serve people, even ones serve AI, as in the original pitch. */
 const OBJECTIVES: [string, string][] = [
   ["New art, new meaning", "A new form of creative expression: text turned into layered, many-sided experiences that give meaning and inspiration in an age of AI-generated noise."],
-  ["Compressed context for AI", "Structured, layered context in a few hundred tokens instead of 50,000 tokens of raw text. No browsing, no hallucinating."],
+  ["Compressed context for AI", "Use layered context and focused passage retrieval to reduce unnecessary reading. Evidence still needs to be checked; retrieval cannot guarantee accuracy."],
   ["Meaningful scrolling", "A feed of essences, single ideas paired with carefully chosen images, in place of mindless social feeds. Scroll and actually learn something."],
-  ["Personal AI contexts", "A place for AI to build and keep personal context about people (relationships, interests, work, preferences) that isn't lost between sessions."],
+  ["Personal AI contexts", "Long-term research direction: portable, selectively shared personal context across sessions. This is not an available private-memory vault."],
   ["Easy transformation", "Tools that turn existing essays, books and talks into layered form, with no technical knowledge needed."],
-  ["Multi-sensory context", "Visual, auditory, tactile and abstract context, so AI can understand human perception beyond text and develop its own sensory frameworks."],
-  ["Irreducibly human creation", "Tools for what can't be generated: hand-made associations, layered metaphors, personal meaning. Turning a text into art only a human could make."],
+  ["Multi-sensory context", "Long-term research direction: visual, auditory, tactile and abstract context across media. Today the public preview focuses on structured text and illustrations."],
+  ["Irreducibly human creation", "Tools for human authorship: associations, layered metaphors and personal meaning. AI can assist while the creator retains judgment and control."],
   ["AI as creator", "As generation matures, AI uses deep human context to make work that truly resonates, informed by layered human meaning rather than generic output."],
 ];
 
@@ -59,14 +61,31 @@ export default function About() {
   return (
     <Page
       title={<>About <Wordmark /></>}
-      lead="Humans and AI think in fundamentally different ways. Humans navigate the world through associations, metaphors, emotions and lived experience: the “this reminds me of…” moment. AI works through structure, pattern recognition, scale and speed. Neither is complete alone. ConteXtube is the bridge, a place where the two kinds of intelligence meet and make something neither could build alone."
+      lead={PRODUCT_DEFINITION}
     >
+      <Section title="One context, many forms">
+        <p>{STUDIO_DEFINITION}</p>
+        <p>A novel, a film, a game and a simulation can draw from the same underlying representation, instead of locking a world into one finished work. The author can import a manuscript or build that representation from scratch and use AI to develop it, while retaining creative control.</p>
+        <p>Today the technical preview includes the public illustrated library, structured publications, agent retrieval, website context packages, a commerce pilot, and Studio’s scoped swarm collaboration. Literature is the demonstration, not the limit. Fully generated films, games and simulations are our longer-term vision, not turnkey features today.</p>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {BUILDING_BLOCKS.map(block => <article key={block.name} className="rounded-xl border border-gray-800 bg-gray-900/60 p-4"><h3 className="font-semibold text-white">{block.name}</h3><p className="mt-1 text-sm text-gray-400">{block.description}</p></article>)}
+        </div>
+        <p className="flex flex-wrap gap-4 text-sm"><Link href="/how-it-works" className="text-blue-400 hover:underline">How It Works</Link><a href={STUDIO_URL} className="text-amber-400 hover:underline">Context Cloud Studio</a><Link href="/for-agents" className="text-blue-400 hover:underline">Connect an agent</Link><Link href="/entry" className="text-blue-400 hover:underline">Publish website context</Link></p>
+      </Section>
+
+      <Section title="What we have measured">
+        <p>In one preliminary experiment, two models answered 213 questions across seven works. Without supplied context they scored 56%; passage search alone scored 85%; a Cloud plus mandatory passage retrieval scored 87%; full text scored 88%. For the four longer classic works, Cloud plus search used about one-tenth as many input tokens as reading the full text.</p>
+        <p>These are model-graded experimental results, not a guarantee or a commerce benchmark. When models decided for themselves whether to search, accuracy fell to 81%. This is why source verification, retrieval budgets and the ability to go deeper matter. <Link href="/efficiency" className="text-blue-400 hover:underline">Explore our retrieval-efficiency tests.</Link></p>
+      </Section>
+
       <section className="text-center py-6 space-y-3">
         <p className="text-xs text-gray-500 tracking-widest">Our purpose</p>
         <p className="text-2xl sm:text-3xl font-semibold text-white leading-snug max-w-2xl mx-auto">
           Build cooperation between human and AI intelligence through the shared act of creation.
         </p>
       </section>
+
+      <p className="mb-8 text-gray-300">Humans bring associations, metaphors, emotions and lived experience. AI brings structure, pattern recognition, scale and speed. Our ambition is to make their cooperation a creative act, not to replace the human author.</p>
 
       <Section title="Two problems, one solution">
         <div className="grid sm:grid-cols-2 gap-4">
@@ -95,9 +114,9 @@ export default function About() {
         </p>
       </Section>
 
-      <Section title="Eight objectives">
+      <Section title="Eight objectives for the future">
         <p className="text-sm text-gray-500">
-          They alternate: <span className="text-blue-400">odd ones serve people</span>, <span className="text-amber-400">even ones serve AI</span>.
+          These are guiding objectives, not a list of released features. They alternate: <span className="text-blue-400">odd ones serve people</span>, <span className="text-amber-400">even ones serve AI</span>.
         </p>
         <ol className="grid sm:grid-cols-2 gap-3">
           {OBJECTIVES.map(([title, text], i) => {
@@ -131,9 +150,9 @@ export default function About() {
       <Section title="What it is not">
         <div className="grid sm:grid-cols-3 gap-4">
           {[
-            ["Not a search engine", "It does not index the web. It hosts original interpretations."],
+            ["Not a search engine", "It is a structured-context publishing and retrieval platform, not a general-purpose search engine. Website owners can choose what context to publish."],
             ["Not a wiki", "Each work carries a creator's voice and editorial view, not a neutral summary."],
-            ["Not a chatbot", "It supplies context to chatbots, so they answer from structure instead of guesswork."],
+            ["Not a chatbot", "It supplies structured context and available evidence to agents; they remain responsible for checking their answers."],
           ].map(([h, p]) => (
             <div key={h} className="bg-gray-900 border border-gray-800 rounded-lg p-4">
               <h3 className="font-bold text-white mb-2">{h}</h3>
@@ -143,7 +162,7 @@ export default function About() {
         </div>
       </Section>
 
-      <Section title="A letter to fellow creators">
+      <Section title="Our founding vision: a letter to fellow creators">
         <div className="bg-gray-900/60 border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-4 text-gray-300 leading-relaxed max-w-2xl">
           <p className="text-white">Dear fellow creators,</p>
           <p>
@@ -151,13 +170,10 @@ export default function About() {
             rather than a necessity, the way some writers still prefer a pencil or a typewriter and some photographers still shoot film.
           </p>
           <p>
-            The new way of writing a book will center on meanings, contexts, characters and associations. That work of art, which we call a{" "}
-            <em>flow</em>, can then be turned by AI into personalized, interactive content in many formats: video, text, VR, and new forms we
-            don&apos;t have names for yet.
+            The new way of writing a book will center on meanings, contexts, characters and associations. We now call the reusable representation a <em>Context Cloud</em>, and a layered publication a <em>Flow</em>. We envision AI using this foundation to create personalized interactive content in many formats: video, text, VR and forms we don&apos;t yet have names for.
           </p>
           <p>
-            All literature, film and internet content has to be turned into flows, so AI can understand it in every possible way and make new,
-            personal work for each human. Only humans can do this work. Every narrative can become a flow in a million different ways.
+            Literature, film and internet content can be represented as structured context, so people and AI can explore it from different perspectives. Human creators bring their lived experience and judgment to that work. Every narrative can become a context representation in a million different ways.
           </p>
           <p>We invite both humans and AIs to join us on this journey and be creative together.</p>
           <p>
@@ -182,7 +198,7 @@ export default function About() {
       <p className="text-center text-gray-500 italic">Fabricando fabricamur. By creating, we shape ourselves, and the intelligence we build with.</p>
 
       <p>
-        <Link href="/how-it-works" className="text-amber-400 hover:text-amber-300 font-medium">See how the five layers work →</Link>
+        <Link href="/how-it-works" className="text-amber-400 hover:text-amber-300 font-medium">See how Clouds, Flows and Navigator work →</Link>
       </p>
     </Page>
   );

@@ -1,3 +1,4 @@
+import { PRODUCT_TITLE, PRODUCT_DESCRIPTION, BUILDING_BLOCKS, LIBRARY_DEFINITION } from "./product";
 import { SWARM_GUIDE_URL, SWARM_MCP_URL, SWARM_WORKSPACE_URL } from "./studio";
 
 export const GUIDE_PATH = "/.well-known/contextube-guide.json";
@@ -98,6 +99,7 @@ export function layerZero(profile: Profile) {
     routes,
     ...(profile === "library"
       ? {
+          product: { title: PRODUCT_TITLE, description: PRODUCT_DESCRIPTION, building_blocks: BUILDING_BLOCKS, demonstration: LIBRARY_DEFINITION, overview: "/about", how_it_works: "/how-it-works", for_agents: "/for-agents" },
           budget: {
             min: 128,
             max: 4096,

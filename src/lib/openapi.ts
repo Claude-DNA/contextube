@@ -1,3 +1,5 @@
+import { PRODUCT_SUMMARY } from "./product";
+
 /** OpenAPI 3.1 for ConteXtube v1. Paths and fields from February 2026 are kept; additions are optional. */
 const imageSchema = {
   oneOf: [
@@ -25,7 +27,7 @@ export function openapi(site: string) {
     openapi: "3.1.0",
     info: {
       title: "ConteXtube API",
-      description: "Structured narratives for AI. Five-layer context decomposition of literature, essays, philosophy and cultural works. Reads need no key.",
+      description: PRODUCT_SUMMARY + " Public read endpoints require no key. Private collaboration is handled separately by Studio.",
       version: "1.1.0",
       contact: { email: "hello@contextube.ai", url: site },
     },

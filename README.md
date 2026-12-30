@@ -1,6 +1,6 @@
 # ConteXtube
 
-Human-made interpretations of literature, essays and ideas, in five layers of depth, for readers and for AI agents. Live at [contextube.ai](https://contextube.ai).
+ConteXtube is a platform for publishing, discovering and retrieving reusable context for humans and AI. Context Cloud Studio is the creation environment; ConteXtube is the publishing, distribution and discovery environment. The public library demonstrates Context Clouds and five-layer Flows; Navigator retrieves focused evidence, with separate commerce and private Studio swarm workflows. Live at [contextube.ai](https://contextube.ai).
 
 *Fabricando fabricamur* — by creating, we shape ourselves.
 

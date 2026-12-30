@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Page, Section, Pre, Code, Table } from "@/components/Page";
 import { siteUrl } from "@/lib/http";
+import { PRODUCT_DEFINITION, STUDIO_DEFINITION, BUILDING_BLOCKS } from "@/lib/product";
 import { getTokenProfiles, type TokenProfile } from "@/lib/content";
 import { SWARM_GUIDE_URL, SWARM_MCP_URL, SWARM_WORKSPACE_URL } from "@/lib/studio";
 
@@ -9,7 +10,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "For Agents",
-  description: "Connect Claude, ChatGPT, Gemini or any agent to ConteXtube's layered context library. No key needed.",
+  description: "Retrieve public Context Clouds, five-layer Flows and focused evidence with Navigator using MCP or REST; discover Commerce and Studio swarm collaboration.",
 };
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -69,8 +70,12 @@ export default async function ForAgents() {
   return (
     <Page
       title="For Agents"
-      lead="Agents waste most of their context on raw text. ConteXtube gives them a person's reading of a work, split into five depths, so an agent takes exactly as much as its task needs, attributed to the person who wrote it."
+      lead={PRODUCT_DEFINITION}
     >
+      <Section title="Choose the context you need">
+        <p>{STUDIO_DEFINITION} The public library is one demonstration. Read published Clouds and Flows, retrieve evidence for a specific task, or use Commerce Navigator for supported merchant catalogs. Private collaboration is separate and remains in Studio.</p>
+        <dl className="grid sm:grid-cols-2 gap-3">{BUILDING_BLOCKS.map(b => <div key={b.name} className="rounded-xl border border-gray-800 p-4"><dt className="font-semibold text-white">{b.name}</dt><dd className="text-sm text-gray-400 mt-1">{b.description}</dd></div>)}</dl>
+      </Section>
       <Section title="Layer 0 and Navigator">
         <p>Read the <Link className="text-blue-400" href="/.well-known/contextube-guide.json">layer guide</Link> once. For a known work, ask Navigator a focused question. It returns source passages and editorial notes within 128 to 4,096 tokens, counting labels and instructions. Check the evidence before answering.</p>
         <Pre>{site + "/api/v1/navigate?id=" + example + "&q=main%20theme&budget=512"}</Pre>
@@ -147,7 +152,7 @@ export default async function ForAgents() {
         <ul className="list-disc pl-5 space-y-2">
           <li>Every L2 idea carries a quote from the source, so claims can be checked against the text.</li>
           <li>Every work names its creator. Credit them when you use their interpretation.</li>
-          <li>Full source text appears only for the creator&apos;s own work or the public domain. Copyrighted works link to where they can be bought.</li>
+          <li>Full source text appears where publication rights permit. Other works provide source notes or permitted evidence.</li>
           <li>Chunks stand on their own: any one can be used without the others.</li>
         </ul>
       </Section>

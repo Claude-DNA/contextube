@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getFeed, listContent, type ContentUnit } from "@/lib/content";
 import { listClouds, getCloudHighlights, getCloudThumbs, getLibraryStats, type CloudSummary } from "@/lib/clouds";
 import type { Img } from "@/lib/images";
+import { PRODUCT_DEFINITION, STUDIO_DEFINITION } from "@/lib/product";
+import { STUDIO_URL } from "@/lib/studio";
 import { Wordmark } from "@/components/Wordmark";
 import { SearchBox } from "@/components/SearchBox";
 import { EssenceCard } from "@/components/EssenceCard";
@@ -92,10 +94,16 @@ export default async function HomePage() {
             </h1>
             <p className="mt-4 text-gray-500 italic tracking-wide">Fabricando Fabricamur <span className="not-italic text-gray-600">(by creating, we shape ourselves)</span></p>
             <p className="mt-8 text-xl leading-relaxed text-gray-200">
-              Stories and ideas, taken apart with care: their characters, places and turning points, and what they mean in five layers of depth.
-              Read them yourself, or hand them to an AI.
+              {PRODUCT_DEFINITION}
             </p>
-            <div className="mt-8 [&_form]:mx-0">
+            <p className="mt-3 text-base leading-relaxed text-gray-400">{STUDIO_DEFINITION} Build a Context Cloud, publish a five-layer Flow, or retrieve focused evidence with Navigator.</p>
+            <div className="mt-5 flex flex-wrap gap-3 text-sm">
+              <Link href="/how-it-works" className="rounded-full border border-blue-400/60 px-4 py-2 text-blue-300 hover:bg-blue-400/10">How it works</Link>
+              <a href={STUDIO_URL} className="rounded-full border border-amber-400/60 px-4 py-2 text-amber-300 hover:bg-amber-400/10">Create in Studio</a>
+              <Link href="/entry" className="rounded-full border border-gray-700 px-4 py-2 text-gray-300 hover:text-white">Publish website context</Link>
+            </div>
+            <p className="mt-7 text-sm font-medium text-gray-300">Explore our public demonstration library</p>
+            <div className="mt-3 [&_form]:mx-0">
               <SearchBox />
             </div>
             <p className="mt-6 text-sm text-gray-500">
@@ -114,7 +122,7 @@ export default async function HomePage() {
       {clouds.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pb-16" aria-labelledby="h-clouds">
           <SectionHead id="h-clouds" title="Clouds" href="/clouds" link="All clouds">
-            A story&apos;s whole world on one page: plot, characters, places, rules and ideas, each with its picture and its line from the text.
+            Explore sample Context Clouds: a work’s characters, events, places, rules, ideas and references, linked together independently of the original medium.
           </SectionHead>
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
             {clouds.map((c) => <CloudTile key={c.id} c={c} thumbs={thumbs[c.slug] ?? []} />)}
@@ -125,7 +133,7 @@ export default async function HomePage() {
       {works.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pb-16" aria-labelledby="h-works">
           <SectionHead id="h-works" title="Read in five layers" href="/explore" link="Explore">
-            From a one-line feeling to the full text: open a work at the depth you have time for.
+            Explore example Flows, from a compact essence to full source where available. Read for discovery, or retrieve the depth your task calls for.
           </SectionHead>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {works.map((u) => <WorkRow key={u.id} u={u} />)}
